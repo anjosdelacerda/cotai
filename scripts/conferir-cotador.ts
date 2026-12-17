@@ -349,7 +349,7 @@ async function conferirImutavel(vendedor: Navegador, credenciais: Credenciais, c
       apagar.error || (apagar.data?.length ?? 0) === 0 ? [] : [`apagou ${apagar.data?.length} linha(s)`],
     );
   } finally {
-    await banco.auth.signOut();
+    await banco.auth.signOut({ scope: "local" });
   }
 
   const depois = await json<CotacaoGravada>(await vendedor.pedir(`/api/cotacoes/${cotacaoId}`), 200, "ler");

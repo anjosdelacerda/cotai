@@ -167,7 +167,7 @@ async function conferirAcesso(): Promise<void> {
     });
     verificar("vendedor: inserir direto em cotacoes é negado", negado(inserirCotacao));
   } finally {
-    await vendedor.cliente.auth.signOut();
+    await vendedor.cliente.auth.signOut({ scope: "local" });
   }
 
   const admin = await entrar("ADMIN");
@@ -186,7 +186,7 @@ async function conferirAcesso(): Promise<void> {
           : [`alterou ${regravar.data.length} linha(s)`],
     );
   } finally {
-    await admin.cliente.auth.signOut();
+    await admin.cliente.auth.signOut({ scope: "local" });
   }
 
   const depois = await contarDiaADia();

@@ -69,7 +69,7 @@ async function conferirDesativado(vendedor: Credenciais, admin: Credenciais): Pr
   } finally {
     await mudarAtivo(true);
     await jaLogado.pedir("/api/sessao", { method: "DELETE" });
-    await banco.auth.signOut();
+    await banco.auth.signOut({ scope: "local" });
   }
 
   const deNovo = new Navegador();
