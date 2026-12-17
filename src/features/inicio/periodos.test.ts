@@ -10,7 +10,7 @@ describe("periodosEmSaoPaulo", () => {
 
   it("uma venda às 22h de hoje cai dentro de hoje", () => {
     const p = periodosEmSaoPaulo(new Date("2026-12-16T15:00:00Z"));
-    const venda = "2026-12-17T01:00:00.000Z"; // 22h de 16/12 em São Paulo
+    const venda = "2026-12-17T01:00:00.000Z";
     expect(venda >= p.hoje.de && venda < p.hoje.ate).toBe(true);
   });
 
