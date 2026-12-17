@@ -54,7 +54,11 @@
 
 ## GIT
 - main é o publicado, developer junta as partes, e cada etapa tem a sua branch, criada de developer.
-- Só fazer commit, merge ou push quando o Nando pedir.
-- Merge sempre com --no-ff, nunca squash.
-- Todo commit, inclusive o de merge, termina com a linha Co-Authored-By do Claude.
+- Trabalhar só na branch atual. Commit e push só nela, com git push origin <branch atual>.
+- Nunca fazer push de outra branch nem de várias juntas. Proibido git push --all, --mirror ou citar mais de uma branch no mesmo push.
+- Nunca fazer push direto em developer ou main. O caminho é sempre: branch atual -> PR para developer. Quem abre a PR e faz o merge é o Nando, no GitHub.
+- Não criar PR, não fazer merge e não reescrever histórico. Nada de force push, rebase ou filter-branch.
+- Se uma tarefa parecer precisar de algo fora dessas regras, parar e perguntar ao Nando antes.
+- Só fazer commit ou push quando o Nando pedir.
+- Todo commit termina com a linha Co-Authored-By do Claude.
 - Prefixos: feat, fix, test, docs, chore.
