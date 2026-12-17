@@ -1,4 +1,4 @@
-import type { DadosUsuario, LigacaoDeConflito, MudancaDeConflitos, UfEmOutraRegional } from "./types";
+import type { DadosUsuario, ItemComNome, LigacaoDeConflito, MudancaDeConflitos, UfEmOutraRegional } from "./types";
 
 const ID_RESERVA = "item";
 
@@ -82,4 +82,13 @@ export function combinaComBusca(campos: (string | null | undefined)[], busca: st
 export function listarComE(itens: string[]): string {
   if (itens.length <= 1) return itens.join("");
   return `${itens.slice(0, -1).join(", ")} e ${itens[itens.length - 1]}`;
+}
+
+export function nomeParaComparar(nome: string): string {
+  return textoParaBusca(nome).trim().replace(/\s+/g, " ");
+}
+
+export function nomeRepetido(nome: string, existentes: ItemComNome[], ignorarId: string | null = null): boolean {
+  const alvo = nomeParaComparar(nome);
+  return existentes.some((item) => item.id !== ignorarId && nomeParaComparar(item.nome) === alvo);
 }
