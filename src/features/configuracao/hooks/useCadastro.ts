@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { ErroApi } from "@/services/http";
 import { configuracaoService } from "@/services/configuracao.service";
-import type { RecursoDeConfiguracao } from "../types";
+import type { Composicao, DadosDaFaixa, RecursoDeConfiguracao } from "../types";
 
 export const CHAVE_DA_CONFIGURACAO = ["configuracao"] as const;
 
@@ -30,6 +30,13 @@ export function useListaDaConfiguracao<T>(recurso: RecursoDeConfiguracao) {
   });
 }
 
+export function useItemDaConfiguracao<T>(recurso: RecursoDeConfiguracao, id: string) {
+  return useQuery<T, ErroApi>({
+    queryKey: [...chaveDoRecurso(recurso), id],
+    queryFn: () => configuracaoService.ler<T>(recurso, id),
+  });
+}
+
 export function useGravar<D>(recurso: RecursoDeConfiguracao) {
   const clienteConsultas = useQueryClient();
   return useMutation<string, ErroApi, PedidoDeGravacao<D>>({
@@ -43,6 +50,32 @@ export function useExcluir(recurso: RecursoDeConfiguracao) {
   const clienteConsultas = useQueryClient();
   return useMutation<void, ErroApi, string>({
     mutationFn: (id) => configuracaoService.excluir(recurso, id),
+    onSettled: () => atualizarOQueDepende(clienteConsultas),
+  });
+}
+
+export interface PedidoDeComposicao {
+  regionalId: string;
+  composicao: Composicao;
+}
+
+export function useGravarComposicao(planoId: string) {
+  const clienteConsultas = useQueryClient();
+  return useMutation<void, ErroApi, PedidoDeComposicao>({
+    mutationFn: ({ regionalId, composicao }) => configuracaoService.gravarComposicao(planoId, regionalId, composicao),
+    onSettled: () => atualizarOQueDepende(clienteConsultas),
+  });
+}
+
+export interface PedidoDeFaixa {
+  id: number;
+  dados: DadosDaFaixa;
+}
+
+export function useAlterarFaixa() {
+  const clienteConsultas = useQueryClient();
+  return useMutation<void, ErroApi, PedidoDeFaixa>({
+    mutationFn: ({ id, dados }) => configuracaoService.alterarFaixa(id, dados),
     onSettled: () => atualizarOQueDepende(clienteConsultas),
   });
 }

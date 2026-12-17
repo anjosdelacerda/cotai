@@ -10,7 +10,7 @@ interface OpcoesDoFormulario {
   recurso: RecursoDeConfiguracao;
   id: string | null;
   aviso: string;
-  aoSalvar: (aviso: string) => void;
+  aoSalvar: (aviso: string, id: string) => void;
 }
 
 export function useFormulario<S extends z.ZodType>(esquema: S, { recurso, id, aviso, aoSalvar }: OpcoesDoFormulario) {
@@ -22,7 +22,7 @@ export function useFormulario<S extends z.ZodType>(esquema: S, { recurso, id, av
     const encontrados = errosPorCampo(resultado);
     setErros(encontrados);
     if (!resultado.success) return;
-    gravar.mutate({ id, dados }, { onSuccess: () => aoSalvar(aviso) });
+    gravar.mutate({ id, dados }, { onSuccess: (gravado) => aoSalvar(aviso, gravado) });
   };
 
   return {

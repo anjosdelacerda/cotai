@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import InputAdornment from "@mui/material/InputAdornment";
@@ -50,19 +51,33 @@ interface TelaDeCadastroProps<T extends { id: string }> {
   camposDaBusca: (item: T) => (string | null)[];
   nomeDoItem: (item: T) => string;
   podeExcluir: boolean;
-  Formulario: (props: PropsDoFormulario<T>) => ReactNode;
+  Formulario?: (props: PropsDoFormulario<T>) => ReactNode;
+  enderecoDoItem?: (item: T) => string;
 }
 
 interface Edicao<T> {
   item: T | null;
 }
 
-function Acoes<T>({ item, aoEditar, aoExcluir }: { item: T; aoEditar: (item: T) => void; aoExcluir?: (item: T) => void }) {
+interface AcoesProps<T> {
+  item: T;
+  aoEditar: (item: T) => void;
+  aoExcluir?: (item: T) => void;
+  endereco?: string;
+}
+
+function Acoes<T>({ item, aoEditar, aoExcluir, endereco }: AcoesProps<T>) {
   return (
     <div className="flex flex-nowrap justify-end gap-2">
-      <Button size="small" variant="outlined" onClick={() => aoEditar(item)}>
-        Editar
-      </Button>
+      {endereco ? (
+        <Button size="small" variant="outlined" component={Link} href={endereco}>
+          Abrir
+        </Button>
+      ) : (
+        <Button size="small" variant="outlined" onClick={() => aoEditar(item)}>
+          Editar
+        </Button>
+      )}
       {aoExcluir && (
         <Button size="small" color="error" onClick={() => aoExcluir(item)}>
           Excluir
@@ -80,6 +95,7 @@ export default function TelaDeCadastro<T extends { id: string }>({
   nomeDoItem,
   podeExcluir,
   Formulario,
+  enderecoDoItem,
 }: TelaDeCadastroProps<T>) {
   const tema = useTheme();
   const emTabela = useMediaQuery(tema.breakpoints.up("md"));
@@ -130,7 +146,7 @@ export default function TelaDeCadastro<T extends { id: string }>({
             htmlInput: { type: "search", autoComplete: "off" },
           }}
         />
-        {textos.novo && (
+        {textos.novo && Formulario && (
           <Button variant="contained" startIcon={<AddRounded />} onClick={() => setEdicao({ item: null })}>
             {textos.novo}
           </Button>
@@ -170,7 +186,12 @@ export default function TelaDeCadastro<T extends { id: string }>({
                     </TableCell>
                   ))}
                   <TableCell className="w-px whitespace-nowrap">
-                    <Acoes item={item} aoEditar={(i) => setEdicao({ item: i })} aoExcluir={abrirExclusao} />
+                    <Acoes
+                      item={item}
+                      aoEditar={(i) => setEdicao({ item: i })}
+                      aoExcluir={abrirExclusao}
+                      endereco={enderecoDoItem?.(item)}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -194,14 +215,19 @@ export default function TelaDeCadastro<T extends { id: string }>({
                     </div>
                   ))}
                 </dl>
-                <Acoes item={item} aoEditar={(i) => setEdicao({ item: i })} aoExcluir={abrirExclusao} />
+                <Acoes
+                      item={item}
+                      aoEditar={(i) => setEdicao({ item: i })}
+                      aoExcluir={abrirExclusao}
+                      endereco={enderecoDoItem?.(item)}
+                    />
               </Paper>
             </li>
           ))}
         </ul>
       )}
 
-      {edicao && (
+      {edicao && Formulario && (
         <Formulario
           item={edicao.item}
           aoFechar={() => setEdicao(null)}

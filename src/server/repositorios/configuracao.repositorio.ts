@@ -22,13 +22,14 @@ const VIOLA_CHAVE_ESTRANGEIRA = "23503";
 const VIOLA_UNICIDADE = "23505";
 const TENTATIVAS_DE_ID = 3;
 
-export type CadastroComExclusao = "regionais" | "bases" | "servicos" | "adicionais";
+export type CadastroComExclusao = "regionais" | "bases" | "servicos" | "adicionais" | "planos";
 
 const ROTULO_DO_ITEM: Record<CadastroComExclusao, string> = {
   regionais: "esta regional",
   bases: "esta base",
   servicos: "este serviço",
   adicionais: "este adicional",
+  planos: "este plano",
 };
 
 const LUGAR_DA_TABELA: Record<string, string> = {
@@ -40,9 +41,10 @@ const LUGAR_DA_TABELA: Record<string, string> = {
   plano_adicionais: "planos",
   tabelas_de_preco: "tabelas de preços",
   regional_ufs: "estados",
+  faixa_mensalidades: "faixas de preço",
 };
 
-function falhou(onde: string, erro: PostgrestError): never {
+export function falhou(onde: string, erro: PostgrestError): never {
   throw new ErroDeBanco(onde, erro);
 }
 
@@ -56,7 +58,7 @@ async function idsExistentes(cliente: ClienteSupabase, tabela: CadastroComExclus
   return linhas.map((l) => l.id);
 }
 
-async function incluirComIdNovo(
+export async function incluirComIdNovo(
   cliente: ClienteSupabase,
   tabela: CadastroComExclusao,
   nome: string,
@@ -70,14 +72,14 @@ async function incluirComIdNovo(
   }
 }
 
-async function nomesDasRegionais(cliente: ClienteSupabase): Promise<Map<string, string>> {
+export async function nomesDasRegionais(cliente: ClienteSupabase): Promise<Map<string, string>> {
   const linhas = await buscarTodas("regionais", (de, ate) =>
     cliente.from("regionais").select("id, nome").order("id").range(de, ate),
   );
   return new Map(linhas.map((r) => [r.id, r.nome]));
 }
 
-async function existe(cliente: ClienteSupabase, tabela: CadastroComExclusao, id: string): Promise<boolean> {
+export async function existe(cliente: ClienteSupabase, tabela: CadastroComExclusao, id: string): Promise<boolean> {
   const { data, error } = await cliente.from(tabela).select("id").eq("id", id).maybeSingle();
   if (error) falhou(tabela, error);
   return data !== null;
@@ -400,6 +402,11 @@ async function usosDoItem(cliente: ClienteSupabase, cadastro: CadastroComExclusa
       totalDePlanos > 0 ? plural(totalDePlanos, "plano", "planos") : "",
       tabelas > 0 ? plural(tabelas, "tabela de preços", "tabelas de preços") : "",
     ].filter(Boolean);
+  }
+  if (cadastro === "planos") {
+    const { data, error } = await cliente.from("faixa_mensalidades").select("faixa_id").eq("plano_id", id);
+    if (error) falhou("faixa_mensalidades", error);
+    return data.length > 0 ? [plural(data.length, "faixa de preço", "faixas de preço")] : [];
   }
   const emPlanos = await planos(cadastro === "servicos" ? "plano_servicos" : "plano_adicionais", cadastro === "servicos" ? "servico_id" : "adicional_id");
   return emPlanos > 0 ? [plural(emPlanos, "plano", "planos")] : [];
