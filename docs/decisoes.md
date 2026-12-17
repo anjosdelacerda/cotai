@@ -128,10 +128,19 @@ Registro das decisões tomadas durante o projeto e das correções feitas, com o
 - Como percebi: teste de QA.
 - O que mudou: no funil e na negociação, mover para Venda nesse caso pede confirmação: "A última cotação não tem plano escolhido. Marcar como venda mesmo assim?". A confirmação de quando não há cotação com planos continua.
 
+**A negociação ficava sem planos quando o plano lembrado saiu da tabela**
+- O que aconteceu: a negociação abre com os ajustes da última cotação com planos. Se o plano dela não existe mais na tabela, o cálculo respondia erro e a tela ficava sem os cartões de plano.
+- Como percebi: revisão depois da entrega.
+- O que mudou: se a pessoa ainda não mudou nada na tela, os ajustes vieram da última cotação e o cálculo responde erro, a tela passa a usar os ajustes iniciais, uma vez só, sem voltar aos lembrados. Se o erro continuar com os ajustes iniciais, ele aparece como antes. "Fora da tabela" não é erro e não mudou. A condição fica numa função pura, com testes.
+
+**Dava para cadastrar dois adicionais com o mesmo nome**
+- O que aconteceu: a configuração aceitava dois adicionais com o mesmo nome, o que confunde na hora de montar planos e cotar.
+- Como percebi: estava na lista do que ficou de fora.
+- O que mudou: ao criar ou editar um adicional, o servidor confere o nome antes de gravar, sem diferenciar maiúscula, acento e espaço sobrando, e responde 409 "Já existe um adicional com esse nome.", que aparece na janela do formulário. Na edição, o próprio adicional é ignorado e, se o nome não mudou, não há conferência. Números diferentes, como "+15 dias" e "+30 dias", são nomes diferentes. Os outros cadastros não mudaram. A comparação fica numa função pura, com testes.
+
 ## O que ficou de fora
 
 - Registrar o motivo da perda ao mover para Perdida.
 - Aviso quando duas tabelas da mesma regional têm datas que se cruzam.
-- Aviso de adicional com nome repetido.
 - Duplicar uma tabela de preços.
 - Criar usuário pela tela; hoje é pelo script `banco:usuarios`.
