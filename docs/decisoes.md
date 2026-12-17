@@ -69,3 +69,12 @@ Registro das decisões tomadas durante o projeto e das correções feitas, com o
 - **Só o WhatsApp registra o envio**, com a hora do servidor. Copiar link não registra, porque não dá para saber se o link foi mandado. O envio não muda a etapa do funil.
 - **O WhatsApp do cliente usa o celular do cadastro de hoje** (o da negociação), não o do retrato. Se o cadastro não puder ser lido, usa o do retrato.
 - **Link do WhatsApp:** só dígitos; com 10 ou 11 dígitos ganha o 55 na frente (inclusive com DDD 55); com 12 ou 13 começando por 55 fica como está. Qualquer outro formato não gera link e o botão fica desativado com o aviso de corrigir o cadastro.
+
+## Configuração 1 de 2 (etapa 8)
+
+- **O preço do adicional existe no cadastro e em cada plano por regional.** O cálculo usa o do plano, por isso a tela oferece aplicar o preço novo nos dois. A caixa "Aplicar o novo preço nos planos" vem marcada e diz em quantos planos ele está; se hoje os preços forem diferentes entre eles, a mesma caixa avisa, porque aplicar deixa todos iguais. Desmarcada, o preço novo vale só como padrão para quando o adicional entrar em um plano.
+- **Só se exclui o que não está em uso**, para não quebrar cotações futuras. Quem barra é a chave estrangeira do banco; a tela explica em português onde o item está em uso (por exemplo, "em 3 usuários e 12 negociações").
+- **Criar usuário ficou fora**, porque o playbook não lista usuários entre o que precisa ser editável. Também não se exclui usuário. O admin não pode se desativar nem tirar o próprio papel de admin, conferido no servidor.
+- **O id de um item novo vem do nome** (minúsculas, sem acento e com _), com sufixo se já existir. Renomear nunca muda o id, porque o id é o que as outras tabelas e os retratos guardam.
+- **O conflito entre adicionais vale para os dois lados**, como no cálculo. É gravado uma vez, num sentido só, e lido nos dois; tirar o conflito apaga a linha nos dois sentidos. Os dados da Liga ficam como vieram enquanto ninguém mexe neles.
+- **Cada estado fica em uma regional só (R1).** Na tela, o estado de outra regional aparece bloqueado com o nome dela; no servidor, o pedido é recusado antes de gravar, e o banco também barra.
