@@ -45,3 +45,27 @@ Registro das decisões tomadas durante o projeto e das correções feitas, com o
 - O que aconteceu: o funil começou com as 5 colunas lado a lado, mas na tela de um notebook ficava apertado e difícil de ler.
 - Como percebi: testando na tela.
 - O que mudou: trocamos por uma etapa por vez, com a quantidade de cada uma sempre visível e um botão que avança a venda com um clique.
+
+## Proposta pública (etapa 7)
+
+### Correções
+
+**Erro de hidratação na etiqueta "Escolhido" da proposta**
+- O que aconteceu: ao abrir /proposta/[codigo], o Next acusava "Hydration failed". O ícone da etiqueta "Escolhido" (um Chip do MUI) não vinha no HTML do servidor, mas o navegador desenhava. A causa era passar um ícone do MUI como prop de um componente do servidor para um componente do MUI. O botão "Falar no WhatsApp" tinha o mesmo risco (ícone no startIcon).
+- Como percebi: testando no navegador. Os testes automáticos não pegaram, porque conferem os dados e o HTML do servidor, não a hidratação.
+- O que mudou: a etiqueta virou um span simples, só com o texto "Escolhido", sem ícone. O botão do WhatsApp virou um componente do navegador, que recebe só o link e desenha o ícone ele mesmo. O check dos serviços é um svg simples. Nenhum componente do servidor da proposta passa ícone do MUI como prop, e o proposta:conferir confere que o ícone do WhatsApp já vem no HTML do servidor e que não há Chip na proposta.
+
+### Decisões
+
+- **O contato do vendedor é o atual, e os valores são os do retrato.** O preço não muda depois de gravado (R26), mas um telefone antigo deixaria o cliente sem resposta. Por isso nome e WhatsApp vêm do perfil de hoje do vendedor da negociação, e não de quem cotou.
+- **A adesão aparece dentro de cada plano**, porque pela R23 ela pode ser combinada plano a plano.
+- **Celular, e-mail e placa do cliente não vão para a página pública**, porque quem tiver o link consegue abrir. A página recebe só a PropostaPublica, montada campo a campo: também sem ids, base, tabela, categoria, regional, motivo de fora da tabela e adicionais não marcados.
+- **Planos e valores vêm só do retrato gravado.** A proposta não recalcula nada; se a tabela mudar, a proposta continua igual.
+- **Código mal formado e código inexistente dão a mesma página 404**, para não dizer se um código existe. O código é conferido (64 hexadecimais minúsculos, como o banco gera) antes de ir ao banco.
+- **Fora de buscadores:** noindex e no-referrer na página e também no cabeçalho HTTP de /proposta/, para valer na página de "não encontrada" e para o endereço com o código não ir adiante ao clicar no WhatsApp.
+- **O escolhido vem primeiro** e os outros planos mantêm a ordem do retrato. No computador, uma coluna por plano, até 3.
+- **A participação aparece uma vez**, ao lado do vendedor, porque é igual em todos os planos (R15).
+- **Vencida continua visível**, com o aviso no topo. Na tela da cotação, "Enviar pelo WhatsApp" some e fica a orientação de gerar uma nova; "Copiar link" e "Ver proposta" continuam.
+- **Só o WhatsApp registra o envio**, com a hora do servidor. Copiar link não registra, porque não dá para saber se o link foi mandado. O envio não muda a etapa do funil.
+- **O WhatsApp do cliente usa o celular do cadastro de hoje** (o da negociação), não o do retrato. Se o cadastro não puder ser lido, usa o do retrato.
+- **Link do WhatsApp:** só dígitos; com 10 ou 11 dígitos ganha o 55 na frente (inclusive com DDD 55); com 12 ou 13 começando por 55 fica como está. Qualquer outro formato não gera link e o botão fica desativado com o aviso de corrigir o cadastro.
