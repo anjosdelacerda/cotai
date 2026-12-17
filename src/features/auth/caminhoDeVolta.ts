@@ -1,6 +1,6 @@
 export const DESTINO_PADRAO = "/inicio";
 
-const BASE_FICTICIA = "http://cotai.interno";
+const BASE_FICTICIA = "http://pancore.interno";
 
 export function caminhoDeVolta(valor: string | null | undefined): string {
   if (typeof valor !== "string" || valor === "") return DESTINO_PADRAO;

@@ -9,6 +9,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import AddRounded from "@mui/icons-material/AddRounded";
 import Separado from "@/components/Separado";
+import { marca } from "@/config/marca";
 import type { Papel } from "@/features/auth/types";
 import { textoDaMensalidade, textoDoTempoNaEtapa } from "@/features/funil/funil";
 import { useAgora } from "@/features/funil/hooks/useAgora";
@@ -120,7 +121,7 @@ export default function TelaInicio({ nome, papel }: TelaInicioProps) {
         {cabecalho}
         <Paper variant="outlined" className="flex flex-col items-start gap-3 p-5">
           <Typography variant="h6" component="h2" className="font-bold">
-            Boas-vindas ao Cotai
+            Boas-vindas ao {marca.nome}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {ehAdmin

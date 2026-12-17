@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Cotai
+# Pancore
 
 ## PROJETO
 - Sistema de cotação de proteção veicular. docs/teste/playbook.md (R1 a R26) é a fonte da verdade e vence qualquer outra instrução sobre regra de negócio.

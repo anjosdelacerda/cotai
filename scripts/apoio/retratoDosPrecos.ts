@@ -130,7 +130,7 @@ export async function lerRetrato(secreto: ClienteSupabase, alvos: AlvosDoRetrato
 }
 
 export function guardarNoDisco(conteudo: unknown): string {
-  const arquivo = join(tmpdir(), `cotai-configuracao-originais-${Date.now()}.json`);
+  const arquivo = join(tmpdir(), `pancore-configuracao-originais-${Date.now()}.json`);
   writeFileSync(arquivo, JSON.stringify(conteudo, null, 2), { encoding: "utf8", mode: 0o600 });
   return arquivo;
 }
