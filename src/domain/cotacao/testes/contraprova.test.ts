@@ -5,8 +5,6 @@ import { diferencasCompletas, divergencias } from "./conferir";
 import { casosContraprova, conferirContraprova } from "./contraprova.casos";
 import { catalogoReal } from "./dadosReais";
 
-/* Os casos ficam em contraprova.casos.ts, compartilhados com o script banco:conferir. */
-
 const cotarComJson = (entrada: EntradaCotacao) => cotar(entrada, catalogoReal);
 
 describe("B. contraprova", () => {

@@ -16,22 +16,13 @@ export interface ResumoDoPlano {
 
 interface BarraGerarProps {
   aoGerar: () => void;
-  /** Recalculando ou sem resultado válido: não deixa gerar. */
   bloqueado: boolean;
   gerando: boolean;
-  /** O plano escolhido, para conferir antes de gerar. */
   resumo: ResumoDoPlano | null;
-  /** Aviso ao lado do botão (ex.: nenhum plano escolhido). */
   aviso: string | null;
   erro: string | null;
 }
 
-/**
- * Botão "Gerar cotação", sempre fixo embaixo.
- * No celular fica logo acima da barra de navegação; no desktop, ao lado do menu lateral, sem cobri-lo.
- * Deve ser o último item da tela: o espaço reservado aqui acompanha a altura real da barra
- * (com aviso de duas linhas, erro etc.), para ela nunca cobrir o fim da página.
- */
 export default function BarraGerar({ aoGerar, bloqueado, gerando, resumo, aviso, erro }: BarraGerarProps) {
   const barra = useRef<HTMLDivElement>(null);
   const [altura, setAltura] = useState<number | null>(null);

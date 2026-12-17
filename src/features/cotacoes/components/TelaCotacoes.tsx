@@ -51,7 +51,6 @@ function ehMotivo(motivo: string): motivo is MotivoForaDaTabela {
   return motivo in TITULO_DO_MOTIVO;
 }
 
-/** Nome do plano (pode quebrar linha) e, embaixo, a mensalidade (não quebra). */
 function Plano({ cotacao }: { cotacao: CotacaoNaLista }) {
   if (cotacao.status === "fora_da_tabela") return <Typography variant="body2">Sem planos</Typography>;
   if (cotacao.plano === null) return <Typography variant="body2">Sem plano escolhido</Typography>;
@@ -103,7 +102,6 @@ function Validade({ cotacao, hoje }: { cotacao: CotacaoNaLista; hoje: string }) 
   );
 }
 
-/** O nome do cliente leva à negociação, sem abrir a cotação junto. */
 function LinkDoCliente({ cotacao }: { cotacao: CotacaoNaLista }) {
   return (
     <Link
@@ -116,7 +114,6 @@ function LinkDoCliente({ cotacao }: { cotacao: CotacaoNaLista }) {
   );
 }
 
-/** Abre a proposta pública em nova aba. Só cotação com planos tem proposta. */
 function BotaoProposta({ cotacao }: { cotacao: CotacaoNaLista }) {
   if (cotacao.status !== "ok") return null;
   return (
@@ -237,7 +234,6 @@ export default function TelaCotacoes({ papel }: TelaCotacoesProps) {
         </Paper>
       ) : emTabela ? (
         <TableContainer component={Paper} variant="outlined">
-          {/* Espaço lateral menor nas células para caber em 1366px, inclusive com "Cotado por". */}
           <Table size="small" aria-label="Cotações" className="[&_td]:px-2 [&_th]:px-2">
             <TableHead>
               <TableRow>

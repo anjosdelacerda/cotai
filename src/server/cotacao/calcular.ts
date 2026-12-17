@@ -1,7 +1,3 @@
-/*
- * Calcula a cotação no servidor: catálogo lido do banco (com o RLS de quem está logado) + cotar().
- * Usado por calcular, simular e gerar. Nada aqui grava.
- */
 import "server-only";
 import { cotar } from "@/domain/cotacao/cotar";
 import { dataEmSaoPaulo } from "@/domain/cotacao/datas";
@@ -14,7 +10,6 @@ export interface CalculoNoServidor {
   catalogo: Catalogo;
 }
 
-/** A data da cotação é sempre a de hoje em São Paulo. */
 export const hojeEmSaoPaulo = (): string => dataEmSaoPaulo(new Date());
 
 export async function calcularNoServidor(

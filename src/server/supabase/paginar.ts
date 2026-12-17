@@ -1,8 +1,3 @@
-/*
- * O Supabase devolve no máximo 1.000 linhas por consulta. buscarTodas pede página por página
- * até vir uma incompleta. A consulta precisa ter ordem fixa (order) para as páginas não se repetirem.
- * Qualquer erro do banco vira exceção: falha nunca é tratada como "não achou".
- */
 import type { PostgrestError } from "@supabase/supabase-js";
 
 export const TAMANHO_DA_PAGINA = 1000;
@@ -35,7 +30,6 @@ export async function buscarTodas<T>(
   }
 }
 
-/** Divide uma lista de ids em pedaços, para o filtro "in" não ficar grande demais na URL. */
 export function emPedacos<T>(itens: T[], tamanho = 200): T[][] {
   const pedacos: T[][] = [];
   for (let i = 0; i < itens.length; i += tamanho) pedacos.push(itens.slice(i, i + tamanho));

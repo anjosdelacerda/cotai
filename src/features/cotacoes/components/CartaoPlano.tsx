@@ -21,10 +21,8 @@ export interface InteracaoDoPlano {
   aoEscolher: () => void;
   aoDesmarcar: () => void;
   aoMarcarAdicional: (adicional: string, marcado: boolean) => void;
-  /** O que a pessoa marcou (vale mais que o último cálculo, que pode estar chegando). */
   escolhido: boolean;
   adicionaisMarcados: string[];
-  /** null = a de tabela. */
   adesaoCombinada: number | null;
   aoMudarAdesao: (centavos: number | null) => void;
   desativado: boolean;
@@ -33,7 +31,6 @@ export interface InteracaoDoPlano {
 interface CartaoPlanoProps {
   plano: PlanoNoRetrato;
   participacao: RetratoOk["participacao"];
-  /** Sem interação, o cartão só mostra (cotação gravada). */
   interacao?: InteracaoDoPlano;
 }
 
@@ -50,7 +47,6 @@ function Linha({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?
   );
 }
 
-/** Adesão combinada: espera a pessoa parar de digitar antes de recalcular. */
 function CampoAdesao({ plano, interacao }: { plano: PlanoNoRetrato; interacao: InteracaoDoPlano }) {
   const [rascunho, setRascunho] = useState<number | null>(interacao.adesaoCombinada);
   const confirmado = useRef(interacao.adesaoCombinada);
@@ -91,7 +87,6 @@ function CampoAdesao({ plano, interacao }: { plano: PlanoNoRetrato; interacao: I
   );
 }
 
-/** Rótulo do adicional com o preço à direita, sem quebrar. */
 function RotuloAdicional({ nome, precoCentavos }: { nome: string; precoCentavos: number }) {
   return (
     <span className="flex w-full items-baseline justify-between gap-3">
@@ -105,10 +100,6 @@ function RotuloAdicional({ nome, precoCentavos }: { nome: string; precoCentavos:
   );
 }
 
-/**
- * Na tela da negociação: todos os adicionais, para marcar.
- * Na cotação gravada: só os marcados (o retrato guarda todos; aqui só se escolhe o que mostrar).
- */
 function Adicionais({ plano, interacao }: { plano: PlanoNoRetrato; interacao?: InteracaoDoPlano }) {
   if (plano.adicionais.length === 0 && interacao) return null;
   const marcados = plano.adicionais.filter((adicional) => adicional.marcado);

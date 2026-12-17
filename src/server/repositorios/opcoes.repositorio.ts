@@ -1,4 +1,3 @@
-/* Opções do formulário: bases com as regionais e os estados de cada uma. Lido com a sessão (RLS). */
 import "server-only";
 import type { BaseComRegionais } from "@/features/negociacoes/types";
 import type { ClienteSupabase } from "@/server/supabase/criarClienteSecreto";

@@ -3,7 +3,6 @@ import { periodosEmSaoPaulo } from "./periodos";
 
 describe("periodosEmSaoPaulo", () => {
   it("22h em São Paulo ainda é hoje lá, mesmo já sendo amanhã em UTC", () => {
-    // 17/12 01:00 UTC = 16/12 22:00 em São Paulo.
     const p = periodosEmSaoPaulo(new Date("2026-12-17T01:00:00Z"));
     expect(p.data).toBe("2026-12-16");
     expect(p.hoje).toEqual({ de: "2026-12-16T03:00:00.000Z", ate: "2026-12-17T03:00:00.000Z" });
@@ -39,7 +38,6 @@ describe("periodosEmSaoPaulo", () => {
   });
 
   it("em época de horário de verão antigo, usa o deslocamento daquela data", () => {
-    // 15/01/2018: São Paulo estava em -02:00.
     const p = periodosEmSaoPaulo(new Date("2018-01-15T12:00:00Z"));
     expect(p.hoje.de).toBe("2018-01-15T02:00:00.000Z");
   });

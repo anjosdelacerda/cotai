@@ -1,7 +1,3 @@
-/*
- * Um jeito único de as rotas /api responderem. Erro sempre em { codigo, mensagem }.
- * Nenhuma resposta da API fica em cache: elas dependem de quem está logado.
- */
 import "server-only";
 import { NextResponse } from "next/server";
 
@@ -10,7 +6,6 @@ export interface CorpoDeErro {
   mensagem: string;
 }
 
-/** Erro já pensado para a tela: status HTTP, código e mensagem em português. */
 export class ErroHttp extends Error {
   constructor(
     readonly status: number,

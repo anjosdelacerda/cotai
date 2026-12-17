@@ -1,10 +1,3 @@
-/*
- * Roda antes de toda página e rota /api (menos arquivos estáticos).
- * Renova a sessão com getClaims() e barra quem não entrou:
- *   - página: vai para /entrar, guardando para onde a pessoa ia;
- *   - /api: 401 em JSON, sem redirecionar.
- * Aqui só se confere SE há login. Papel e acesso ativo são conferidos no servidor (src/server/sessao.ts).
- */
 import { NextResponse, type NextRequest } from "next/server";
 import { clienteSessaoNoProxy } from "@/server/supabase/clienteSessao";
 
@@ -21,7 +14,6 @@ function ehApi(caminho: string): boolean {
 
 export async function proxy(request: NextRequest) {
   const { cliente, aplicar } = clienteSessaoNoProxy(request);
-  // Tem que vir antes de montar a resposta: se o token for renovado, os cookies novos entram nela.
   const { data, error } = await cliente.auth.getClaims();
   const logado = !error && data !== null;
 
@@ -44,6 +36,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Fora: arquivos do Next e qualquer arquivo com extensão (ícone, imagens).
   matcher: ["/((?!_next/static|_next/image|.*\\.[^/]+$).*)"],
 };

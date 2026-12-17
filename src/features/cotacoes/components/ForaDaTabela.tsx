@@ -7,13 +7,10 @@ import { GERAR_PARA_REGISTRAR, O_QUE_FAZER, TITULO_DO_MOTIVO } from "../formatos
 interface ForaDaTabelaProps {
   motivo: MotivoForaDaTabela;
   mensagem: string;
-  /** Na cotação gravada não há mais o que fazer. */
   mostrarOQueFazer?: boolean;
-  /** Na simulação nada é gravado: não sugere gerar a cotação para registrar. */
   sugerirRegistrar?: boolean;
 }
 
-/** No lugar dos planos: por que o veículo ficou fora da tabela e o que fazer. */
 export default function ForaDaTabela({
   motivo,
   mensagem,

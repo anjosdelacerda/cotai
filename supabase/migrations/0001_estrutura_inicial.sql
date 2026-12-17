@@ -1,13 +1,5 @@
--- =====================================================================
--- cotai: estrutura inicial do banco
--- Cria as 22 tabelas, as ligações entre elas e as regras de acesso.
--- Roda inteiro ou não roda nada: se der erro no meio, nada fica criado.
--- =====================================================================
 begin;
 
--- ---------------------------------------------------------------------
--- 1. LISTAS DE OPÇÕES (campos que só aceitam valores conhecidos)
--- ---------------------------------------------------------------------
 create type public.papel_usuario     as enum ('vendedor', 'admin');
 create type public.tipo_veiculo      as enum ('carro', 'moto', 'caminhao');
 create type public.etapa_funil       as enum ('novo_lead', 'cotacao', 'em_negociacao', 'venda', 'perdida');
@@ -15,15 +7,11 @@ create type public.status_cotacao    as enum ('ok', 'fora_da_tabela');
 create type public.tipo_participacao as enum ('fixa', 'percentual');
 create type public.tipo_busca_modelo as enum ('versao', 'familia');
 
--- ---------------------------------------------------------------------
--- 2. CONFIGURAÇÃO: regionais e bases
--- ---------------------------------------------------------------------
 create table public.regionais (
   id   text primary key,
   nome text not null check (btrim(nome) <> '')
 );
 
--- O estado é a chave: por isso ele só pode estar em uma regional (R1).
 create table public.regional_ufs (
   uf          text primary key check (uf ~ '^[A-Z]{2}$'),
   regional_id text not null references public.regionais (id) on delete cascade
@@ -41,9 +29,6 @@ create table public.base_regionais (
   primary key (base_id, regional_id)
 );
 
--- ---------------------------------------------------------------------
--- 3. CONFIGURAÇÃO: categorias, serviços, adicionais e planos
--- ---------------------------------------------------------------------
 create table public.categorias (
   id           text primary key,
   nome         text not null,
@@ -64,7 +49,6 @@ create table public.adicionais (
   preco_centavos integer not null check (preco_centavos >= 0)
 );
 
--- Pares de adicionais que não podem ir juntos (R21).
 create table public.adicional_conflitos (
   adicional_id    text not null references public.adicionais (id) on delete cascade,
   conflita_com_id text not null references public.adicionais (id) on delete cascade,
@@ -80,14 +64,12 @@ create table public.planos (
   ordem        integer not null
 );
 
--- Em quais regionais o plano é vendido (R12).
 create table public.plano_regionais (
   plano_id    text not null references public.planos (id) on delete cascade,
   regional_id text not null references public.regionais (id),
   primary key (plano_id, regional_id)
 );
 
--- O que o plano inclui em cada regional (R18).
 create table public.plano_servicos (
   plano_id    text not null references public.planos (id) on delete cascade,
   regional_id text not null references public.regionais (id),
@@ -97,7 +79,6 @@ create table public.plano_servicos (
   primary key (plano_id, regional_id, servico_id)
 );
 
--- O que o plano oferece a mais em cada regional, com o preço dali (R19).
 create table public.plano_adicionais (
   plano_id       text not null references public.planos (id) on delete cascade,
   regional_id    text not null references public.regionais (id),
@@ -107,9 +88,6 @@ create table public.plano_adicionais (
   primary key (plano_id, regional_id, adicional_id)
 );
 
--- ---------------------------------------------------------------------
--- 4. CONFIGURAÇÃO: listas de veículos
--- ---------------------------------------------------------------------
 create table public.listas_de_veiculos (
   id text primary key
 );
@@ -124,7 +102,6 @@ create table public.lista_marcas (
   unique (lista_id, categoria_id, marca_normalizada)
 );
 
--- "versao" é o nome exato do modelo; "familia" é o começo do nome (R8).
 create table public.lista_modelos (
   id               bigint generated always as identity primary key,
   lista_marca_id   bigint not null references public.lista_marcas (id) on delete cascade,
@@ -133,9 +110,6 @@ create table public.lista_modelos (
   nome_normalizado text not null check (nome_normalizado ~ '^[A-Z0-9]+$')
 );
 
--- ---------------------------------------------------------------------
--- 5. CONFIGURAÇÃO: tabelas de preço
--- ---------------------------------------------------------------------
 create table public.tabelas_de_preco (
   id                     text primary key,
   regional_id            text not null references public.regionais (id),
@@ -160,7 +134,6 @@ create table public.faixas (
   cobra_rastreador      boolean not null default false,
   unique (tabela_id, categoria_id, fipe_de_centavos),
   check (fipe_ate_centavos >= fipe_de_centavos),
-  -- Fixa tem valor em centavos; percentual tem bps. Nunca os dois (R15).
   check (
     (participacao_tipo = 'fixa'       and participacao_centavos is not null and participacao_bps is null) or
     (participacao_tipo = 'percentual' and participacao_bps is not null and participacao_centavos is null)
@@ -174,10 +147,6 @@ create table public.faixa_mensalidades (
   primary key (faixa_id, plano_id)
 );
 
--- ---------------------------------------------------------------------
--- 6. DIA A DIA: perfis, clientes, negociações e cotações
--- ---------------------------------------------------------------------
--- O id é o mesmo do login do Supabase. A senha fica lá, nunca aqui.
 create table public.perfis (
   id        uuid primary key references auth.users (id),
   nome      text not null check (btrim(nome) <> ''),
@@ -215,7 +184,6 @@ create table public.negociacoes (
   criada_em           timestamptz not null default now()
 );
 
--- A foto que nunca muda (R26).
 create table public.cotacoes (
   id              uuid primary key default gen_random_uuid(),
   numero          bigint generated always as identity unique,
@@ -236,9 +204,6 @@ create table public.cotacoes (
   )
 );
 
--- ---------------------------------------------------------------------
--- 7. ÍNDICES (deixam as buscas rápidas)
--- ---------------------------------------------------------------------
 create index on public.regional_ufs (regional_id);
 create index on public.lista_marcas (lista_id, marca_normalizada);
 create index on public.lista_modelos (lista_marca_id, tipo, nome_normalizado);
@@ -250,9 +215,6 @@ create index on public.negociacoes (cliente_id);
 create index on public.cotacoes (negociacao_id);
 create index on public.cotacoes (criada_por, criada_em desc);
 
--- ---------------------------------------------------------------------
--- 8. FUNÇÕES DE APOIO (ficam num espaço que o navegador não enxerga)
--- ---------------------------------------------------------------------
 create schema if not exists private;
 revoke all on schema private from public;
 grant usage on schema private to authenticated, service_role;
@@ -276,7 +238,6 @@ $$;
 revoke all on function private.usuario_ativo(), private.eh_admin() from public;
 grant execute on function private.usuario_ativo(), private.eh_admin() to authenticated, service_role;
 
--- Trava da cotação: ninguém edita nem apaga, nem o servidor.
 create function private.cotacao_nao_muda() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -292,7 +253,6 @@ create trigger cotacao_nao_esvazia
   before truncate on public.cotacoes
   for each statement execute function private.cotacao_nao_muda();
 
--- Anota sozinho quando a negociação muda de etapa.
 create function private.marca_mudanca_de_etapa() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -307,20 +267,14 @@ create trigger marca_mudanca_de_etapa
   before update on public.negociacoes
   for each row execute function private.marca_mudanca_de_etapa();
 
--- ---------------------------------------------------------------------
--- 9. ACESSO (RLS): quem pode ver e mudar o quê
--- ---------------------------------------------------------------------
--- Começa com tudo fechado. Quem não fez login não acessa tabela nenhuma.
 revoke all on all tables in schema public from anon, authenticated;
 revoke all on all sequences in schema public from anon, authenticated;
 
--- O servidor (chave secreta) acessa tudo, menos alterar cotação.
 grant usage on schema public to anon, authenticated, service_role;
 grant select, insert, update, delete on all tables in schema public to service_role;
 grant usage, select on all sequences in schema public to service_role;
 revoke update, delete, truncate on public.cotacoes from service_role;
 
--- Configuração: usuário ativo lê, só o admin muda.
 do $$
 declare
   tabela text;
@@ -341,7 +295,6 @@ begin
 end;
 $$;
 
--- Perfis: cada um vê o seu, o admin vê e altera todos.
 alter table public.perfis enable row level security;
 grant select, insert, update on public.perfis to authenticated;
 create policy "ve o proprio perfil ou e admin" on public.perfis for select to authenticated
@@ -351,7 +304,6 @@ create policy "admin inclui" on public.perfis for insert to authenticated
 create policy "admin altera" on public.perfis for update to authenticated
   using ((select private.eh_admin())) with check ((select private.eh_admin()));
 
--- Clientes: o vendedor vê e altera os seus, o admin todos.
 alter table public.clientes enable row level security;
 grant select, insert, update on public.clientes to authenticated;
 create policy "ve os seus ou e admin" on public.clientes for select to authenticated
@@ -362,7 +314,6 @@ create policy "altera os seus ou e admin" on public.clientes for update to authe
   using ((select private.eh_admin()) or (cadastrado_por = (select auth.uid()) and (select private.usuario_ativo())))
   with check ((select private.eh_admin()) or (cadastrado_por = (select auth.uid()) and (select private.usuario_ativo())));
 
--- Negociações: o mesmo, e só com cliente que a pessoa enxerga.
 alter table public.negociacoes enable row level security;
 grant select, insert, update on public.negociacoes to authenticated;
 create policy "ve as suas ou e admin" on public.negociacoes for select to authenticated
@@ -379,8 +330,6 @@ create policy "altera as suas ou e admin" on public.negociacoes for update to au
     and exists (select 1 from public.clientes c where c.id = cliente_id)
   );
 
--- Cotações: pelo login só dá pra LER. Quem grava é o servidor,
--- pra ninguém inserir uma cotação com preço inventado.
 alter table public.cotacoes enable row level security;
 grant select on public.cotacoes to authenticated;
 create policy "ve as das suas negociacoes ou e admin" on public.cotacoes for select to authenticated
@@ -391,7 +340,6 @@ create policy "ve as das suas negociacoes ou e admin" on public.cotacoes for sel
 
 commit;
 
--- Conferência: o resultado tem que ser 22 e 22.
 select
   count(*)                                as tabelas_criadas,
   count(*) filter (where c.relrowsecurity) as tabelas_protegidas

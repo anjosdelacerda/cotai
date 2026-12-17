@@ -1,7 +1,3 @@
-/*
- * Monta a PropostaPublica a partir do retrato gravado, campo a campo. Função pura.
- * Nada é recalculado: planos e valores são os do retrato.
- */
 import type { PlanoNoRetrato, RetratoCotacao } from "@/features/cotacoes/types";
 import { situacaoDaValidade } from "@/features/cotacoes/validade";
 import type { PlanoNaProposta, PropostaPublica } from "./types";
@@ -10,7 +6,6 @@ export interface DadosDaProposta {
   numero: number;
   retrato: RetratoCotacao;
   vendedor: { nome: string; whatsapp: string };
-  /** Hoje em São Paulo (AAAA-MM-DD). */
   hoje: string;
 }
 
@@ -29,7 +24,6 @@ function planoNaProposta(plano: PlanoNoRetrato): PlanoNaProposta {
   };
 }
 
-/** O escolhido primeiro; os outros mantêm a ordem do retrato. */
 export function ordenarPlanos<T extends { escolhido: boolean }>(planos: T[]): T[] {
   return [...planos.filter((p) => p.escolhido), ...planos.filter((p) => !p.escolhido)];
 }

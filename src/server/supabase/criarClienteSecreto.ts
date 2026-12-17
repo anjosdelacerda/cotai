@@ -1,8 +1,3 @@
-/*
- * Cria o cliente do Supabase com a chave secreta. Ignora o RLS: só o servidor e os scripts usam.
- * Não tem "server-only" para que os scripts (tsx) consigam importar; quem roda dentro do Next
- * deve usar clienteSecreto.ts, que tem a trava do build.
- */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 

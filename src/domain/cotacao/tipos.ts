@@ -1,11 +1,4 @@
-/*
- * Tipos do cálculo da cotação.
- * O catálogo segue o formato de docs/teste/dados.json, com os mesmos nomes de campo.
- */
-
 export type TipoVeiculo = "carro" | "moto" | "caminhao";
-
-// ---------- Catálogo (formato do dados.json) ----------
 
 export interface Regional {
   id: string;
@@ -62,7 +55,6 @@ export interface Plano {
   tipo_veiculo: TipoVeiculo;
   ordem: number;
   regionais: string[];
-  /** Chave: id da regional. */
   composicao: Record<string, ComposicaoPlano>;
 }
 
@@ -73,7 +65,6 @@ export interface ParticipacaoFixa {
 
 export interface ParticipacaoPercentual {
   tipo: "percentual";
-  /** Centésimos de por cento: 700 = 7%. */
   bps: number;
 }
 
@@ -86,7 +77,6 @@ export interface Faixa {
   adesao_centavos: number | null;
   participacao: ParticipacaoDaFaixa;
   cobra_rastreador: boolean;
-  /** Chave: id do plano. */
   mensalidades: Record<string, number>;
 }
 
@@ -109,7 +99,6 @@ export interface MarcaNaLista {
   versoes: string[];
 }
 
-/** Chave: id da categoria. */
 export type ListaDeVeiculos = Record<string, MarcaNaLista[]>;
 
 export interface Catalogo {
@@ -120,14 +109,10 @@ export interface Catalogo {
   adicionais: Adicional[];
   planos: Plano[];
   tabelas: Tabela[];
-  /** Chave: id da lista (tabelas[].lista_de_veiculos). Pode trazer só a lista necessária. */
   listas_de_veiculos: Record<string, ListaDeVeiculos>;
 }
 
-// ---------- Entrada ----------
-
 export interface EntradaCotacao {
-  /** AAAA-MM-DD */
   data: string;
   base: string;
   uf?: string | null;
@@ -137,14 +122,10 @@ export interface EntradaCotacao {
   ano_modelo?: number | null;
   valor_fipe_centavos: number;
   plano?: string | null;
-  /** Chave: id do plano. */
   adicionais?: Record<string, string[]> | null;
-  /** Adesão combinada. Chave: id do plano. */
   adesoes?: Record<string, number> | null;
   cupom_pct?: number | null;
 }
-
-// ---------- Resultado ----------
 
 export type CodigoErro =
   | "entrada_invalida"
@@ -202,11 +183,9 @@ export interface PlanoCotado {
   nome: string;
   descricao: string;
   selecionado: boolean;
-  /** "Nome do serviço — detalhe", na ordem da composição. */
   servicos: string[];
   qtd_servicos: number;
   adicionais_oferecidos: AdicionalOferecido[];
-  /** Ids marcados, na ordem da composição. */
   adicionais_marcados: string[];
   mensalidade_original_centavos: number;
   adicionais_centavos: number;
@@ -232,10 +211,8 @@ export interface ResultadoOk {
   cupom_pct: number | null;
   plano_escolhido: string | null;
   adesao_original_centavos: number;
-  /** A do plano escolhido; sem plano escolhido, a de tabela (R23). */
   adesao_final_centavos: number;
   planos: PlanoCotado[];
-  /** Data da cotação + 7 dias (R25). */
   valida_ate: string;
 }
 

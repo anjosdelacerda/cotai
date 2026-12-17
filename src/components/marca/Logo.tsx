@@ -1,12 +1,10 @@
 import { marca } from "@/config/marca";
 
 type VarianteLogo = "completo" | "simbolo";
-/** "claro": para fundo verde (a cor principal do tema). */
 type TomLogo = "padrao" | "claro";
 
 interface LogoProps {
   variante?: VarianteLogo;
-  /** Altura do símbolo em pixels. */
   tamanho?: number;
   tom?: TomLogo;
 }
@@ -30,15 +28,12 @@ function Simbolo({ tamanho, rotulo, tom }: SimboloProps) {
       aria-hidden={rotulo ? undefined : true}
       className="shrink-0"
     >
-      {/* Telhado em arco */}
       <path
         d="M7 27 C 11 11, 37 11, 41 27"
         strokeWidth={4.5}
         strokeLinecap="round"
         className={claro ? "stroke-primary-contraste" : "stroke-primary"}
       />
-      {/* Estrada */}
-      {/* Na versão clara, a estrada fica branca e o tracejado na cor da faixa. */}
       <path
         d="M6 37 H 42"
         strokeWidth={6}

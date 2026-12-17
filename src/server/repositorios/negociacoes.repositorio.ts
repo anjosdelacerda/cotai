@@ -1,7 +1,3 @@
-/*
- * Negociações e clientes. Tudo com o cliente da sessão: o RLS decide o que cada pessoa vê e grava.
- * Negociação que o RLS esconde (de outro vendedor) é tratada como inexistente: 404.
- */
 import "server-only";
 import { normalizar } from "@/domain/cotacao/normalizar";
 import type {
@@ -20,7 +16,6 @@ const COLUNAS_DA_NEGOCIACAO = `
   cotacoes ( id, numero, criada_em, data_cotacao, valida_ate, status, motivo, plano_escolhido )
 `;
 
-/** Reaproveita o cliente deste vendedor com o mesmo celular e o mesmo nome (sem diferenciar maiúsculas e acentos). */
 async function acharOuCriarCliente(
   cliente: ClienteSupabase,
   usuarioId: string,
@@ -36,7 +31,6 @@ async function acharOuCriarCliente(
 
   const mesmoNome = mesmos.find((c) => normalizar(c.nome) === normalizar(dados.nome));
   if (mesmoNome) {
-    // Atualiza o e-mail se agora veio um.
     if (dados.email) {
       const { error: erroEmail } = await cliente.from("clientes").update({ email: dados.email }).eq("id", mesmoNome.id);
       if (erroEmail) throw new ErroDeBanco("clientes", erroEmail);
@@ -121,7 +115,6 @@ export interface Correcao {
   veiculo?: DadosVeiculo;
 }
 
-/** Corrige cliente, veículo ou base. Devolve false se a negociação não existe para quem pediu. */
 export async function corrigirNegociacao(cliente: ClienteSupabase, id: string, correcao: Correcao): Promise<boolean> {
   const atual = await lerNegociacao(cliente, id);
   if (!atual) return false;
@@ -151,7 +144,6 @@ export async function corrigirNegociacao(cliente: ClienteSupabase, id: string, c
   return true;
 }
 
-/** Novo lead passa para Cotação. Nunca volta uma etapa que já avançou. */
 export async function avancarParaCotacao(cliente: ClienteSupabase, id: string): Promise<void> {
   const { error } = await cliente
     .from("negociacoes")
@@ -161,10 +153,6 @@ export async function avancarParaCotacao(cliente: ClienteSupabase, id: string): 
   if (error) throw new ErroDeBanco("negociacoes", error);
 }
 
-/**
- * Anota a hora em que a proposta foi enviada pelo WhatsApp (a hora do servidor, nunca a do navegador).
- * Não mexe na etapa. null se a negociação não existe para quem pediu (RLS).
- */
 export async function registrarEnvioDaProposta(
   cliente: ClienteSupabase,
   id: string,

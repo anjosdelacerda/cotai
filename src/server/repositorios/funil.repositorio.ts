@@ -1,10 +1,3 @@
-/*
- * Funil e Início. Tudo com o cliente da sessão: o RLS faz o vendedor ver só as suas negociações
- * e o admin ver todas. Listas com buscarTodas, para não parar nas 1.000 linhas.
- *
- * A mensalidade do plano escolhido só existe no retrato da cotação. O servidor lê a lista de planos
- * do retrato da última cotação e devolve só nome e mensalidade final (ver docs/decisoes.md).
- */
 import "server-only";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { planoEscolhidoNoRetrato } from "@/features/cotacoes/resumo";
@@ -23,15 +16,12 @@ const COLUNAS_DO_FUNIL = `
   com_planos:cotacoes ( id )
 `;
 
-/** Uma página de negociações, mais recentes na etapa primeiro. Ordem fixa, para as páginas não se repetirem. */
 function paginaDoFunil(cliente: ClienteSupabase, etapas: readonly EtapaFunil[] | undefined, de: number, ate: number) {
   const consulta = cliente
     .from("negociacoes")
     .select(COLUNAS_DO_FUNIL)
-    // Só a última cotação de cada negociação...
     .order("numero", { referencedTable: "ultima", ascending: false })
     .limit(1, { referencedTable: "ultima" })
-    // ...e se existe alguma com planos (para a confirmação de "Venda").
     .eq("com_planos.status", "ok")
     .limit(1, { referencedTable: "com_planos" });
   return (etapas ? consulta.in("etapa", [...etapas]) : consulta)
@@ -66,7 +56,6 @@ function paraNegociacaoNoFunil(linha: LinhaDoFunil): NegociacaoNoFunil {
   };
 }
 
-/** Negociações que quem pediu pode ver, em uma ou mais etapas (todas, se não disser). */
 export async function listarNegociacoes(
   cliente: ClienteSupabase,
   etapas?: readonly EtapaFunil[],
@@ -75,10 +64,6 @@ export async function listarNegociacoes(
   return linhas.map(paraNegociacaoNoFunil);
 }
 
-/**
- * Muda a etapa. Qualquer etapa pode ir para qualquer outra (para corrigir um clique errado).
- * etapa_mudou_em é escrito pelo gatilho do banco, nunca aqui. null se a negociação não existe para quem pediu.
- */
 export async function moverEtapa(cliente: ClienteSupabase, id: string, etapa: EtapaFunil): Promise<EtapaMudada | null> {
   const { data, error } = await cliente
     .from("negociacoes")
@@ -90,7 +75,6 @@ export async function moverEtapa(cliente: ClienteSupabase, id: string, etapa: Et
   return data;
 }
 
-/** Quantas negociações a consulta conta, sem trazer as linhas. */
 async function contar(
   consulta: PromiseLike<{ count: number | null; error: PostgrestError | null }>,
   onde: string,
@@ -100,13 +84,11 @@ async function contar(
   return count ?? 0;
 }
 
-/** Movimento mais recente: a mudança de etapa ou a última cotação, o que veio depois. */
 function ultimoMovimento(n: NegociacaoNoFunil): string {
   const cotacao = n.ultima_cotacao?.criada_em;
   return cotacao && new Date(cotacao).getTime() > new Date(n.etapa_mudou_em).getTime() ? cotacao : n.etapa_mudou_em;
 }
 
-/** Os números do Início, contados no banco. Hoje e mês são os de São Paulo. */
 export async function resumoDoInicio(cliente: ClienteSupabase, agora: Date): Promise<ResumoInicio> {
   const { hoje, mes } = periodosEmSaoPaulo(agora);
   const contagem = () => cliente.from("negociacoes").select("id", { count: "exact", head: true });

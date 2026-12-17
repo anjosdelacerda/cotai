@@ -22,10 +22,6 @@ interface AntesDeMover {
   detalhe: Negociacao | undefined;
 }
 
-/**
- * Muda a etapa na hora na tela (funil e negociação aberta). Se o servidor recusar, volta como estava.
- * No fim, busca de novo as listas e o Início.
- */
 export function useMoverEtapa() {
   const clienteConsultas = useQueryClient();
   return useMutation<EtapaMudada, ErroApi, PedidoDeMovimento, AntesDeMover>({

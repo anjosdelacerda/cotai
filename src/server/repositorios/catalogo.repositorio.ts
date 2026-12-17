@@ -1,9 +1,3 @@
-/*
- * Lê do banco o catálogo que cotar() precisa, no mesmo formato do dados.json.
- * Escolhe a regional e a tabela com as funções do domínio e só então busca as faixas
- * da tabela escolhida e a marca do veículo na lista dela.
- * Erro de consulta sempre vira exceção; nunca vira "veículo não coberto".
- */
 import { escolherTabelaVigente, resolverRegional } from "@/domain/cotacao/cotar";
 import { normalizar } from "@/domain/cotacao/normalizar";
 import type {
@@ -26,7 +20,6 @@ import { buscarTodas, emPedacos } from "@/server/supabase/paginar";
 export interface ParametrosCatalogo {
   base: string;
   uf?: string | null;
-  /** AAAA-MM-DD */
   data: string;
   marca: string;
 }
@@ -144,7 +137,6 @@ async function carregarConfiguracao(cliente: ClienteSupabase) {
   const conflitosPorAdicional = agrupar(conflitos, (c) => c.adicional_id, (c) => c.conflita_com_id);
   const regionaisPorPlano = agrupar(planoRegionais, (p) => p.plano_id, (p) => p.regional_id);
 
-  // Já vêm ordenados por plano, regional e ordem: a composição fica na ordem gravada.
   const composicoes = new Map<string, Record<string, ComposicaoPlano>>();
   const composicaoDe = (planoId: string, regionalId: string): ComposicaoPlano => {
     const doPlano = composicoes.get(planoId) ?? {};
@@ -243,14 +235,12 @@ async function carregarFaixas(cliente: ClienteSupabase, tabelaId: string): Promi
   });
 }
 
-/** O teto de cada categoria é o maior "FIPE até" das suas faixas (R11). */
 function tetoPorCategoria(faixas: Faixa[]): Record<string, number> {
   const teto: Record<string, number> = {};
   for (const f of faixas) teto[f.categoria] = Math.max(teto[f.categoria] ?? 0, f.fipe_ate_centavos);
   return teto;
 }
 
-/** Só a marca do veículo, em todas as categorias da lista, com seus modelos. */
 async function carregarMarcaNaLista(
   cliente: ClienteSupabase,
   listaId: string,
@@ -302,7 +292,6 @@ export async function carregarCatalogo(
   const configuracao = await carregarConfiguracao(cliente);
   const catalogo: Catalogo = { ...configuracao, tabelas: [], listas_de_veiculos: {} };
 
-  // Sem regional ou sem tabela, cotar() devolve o mesmo erro que daria com o catálogo inteiro.
   const regional = resolverRegional(configuracao, parametros.base, parametros.uf);
   if (!regional.ok) return catalogo;
 

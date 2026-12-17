@@ -61,7 +61,6 @@ export default function TelaFunil({ papel }: TelaFunilProps) {
   const ehAdmin = papel === "admin";
   const etapaDaUrl = parametros.get("etapa");
 
-  /** A etapa fica na URL (F5 e Voltar mantêm o lugar). replace + scroll:false: não mexe na rolagem nem empilha histórico. */
   const irParaEtapa = (etapa: EtapaFunil) => {
     const novos = new URLSearchParams(parametros.toString());
     novos.set("etapa", etapa);
@@ -153,7 +152,6 @@ export default function TelaFunil({ papel }: TelaFunilProps) {
   const hoje = dataEmSaoPaulo(new Date(agora));
   const temFiltro = busca.trim() !== "" || vendedor !== TODOS;
   const colunas = agruparPorEtapa(filtrarNegociacoes(todas, busca, vendedor === TODOS ? null : vendedor));
-  // Sem etapa na URL: a primeira que tem negociação (sem contar a busca, para não pular enquanto digita).
   const etapa = ehEtapa(etapaDaUrl) ? etapaDaUrl : etapaPadrao(agruparPorEtapa(todas));
   const daEtapa = colunas[etapa];
   const nadaEncontrado = temFiltro && ETAPAS.every((e) => colunas[e].length === 0);
@@ -168,7 +166,6 @@ export default function TelaFunil({ papel }: TelaFunilProps) {
   };
 
   const mover = (negociacao: NegociacaoNoFunil, destino: EtapaFunil) => {
-    // Fixa a etapa aberta na URL: depois de mover, a pessoa continua onde estava.
     if (!ehEtapa(etapaDaUrl)) irParaEtapa(etapa);
     movimento.pedir(negociacao, destino);
   };
@@ -181,7 +178,6 @@ export default function TelaFunil({ papel }: TelaFunilProps) {
           value={etapa}
           onChange={(_evento, nova: EtapaFunil) => irParaEtapa(nova)}
           variant={largo ? "fullWidth" : "scrollable"}
-          // Sem setas no celular: o próximo bloco aparece pela metade, mostrando que há mais.
           scrollButtons={false}
           aria-label="Etapas do funil"
           slotProps={{ indicator: { className: "hidden" }, list: { className: "gap-2" } }}
@@ -238,7 +234,6 @@ export default function TelaFunil({ papel }: TelaFunilProps) {
               )}
             </Paper>
           ) : (
-            // A grade segue a largura da área (container query): 1 coluna no celular, 2 no tablet, 3 em 1366px.
             <div className="@container">
               <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
                 {visiveis.map((n) => (

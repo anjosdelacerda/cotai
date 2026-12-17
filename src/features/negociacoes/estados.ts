@@ -1,4 +1,3 @@
-/** Nome de cada estado pela sigla. Quais estados cada base atende vem do banco (regional_ufs). */
 export const NOMES_DOS_ESTADOS: Record<string, string> = {
   AC: "Acre",
   AL: "Alagoas",

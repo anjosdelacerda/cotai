@@ -11,7 +11,6 @@ interface CartaoUsuarioProps {
   usuario: UsuarioSessao;
 }
 
-/** Nome, papel e o botão Sair. Usado no rodapé do menu (desktop) e no menu do celular. */
 export default function CartaoUsuario({ usuario }: CartaoUsuarioProps) {
   const sair = useSair();
   const saindo = sair.isPending || sair.isSuccess;

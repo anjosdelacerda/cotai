@@ -1,7 +1,3 @@
-/*
- * GET: as negociações que quem está logado pode ver (RLS: o vendedor, as suas; o admin, todas), para o funil.
- * POST: cria a negociação (cliente + veículo) em "novo_lead", em nome de quem está logado.
- */
 import type { NegociacaoNoFunil } from "@/features/funil/types";
 import type { NegociacaoCriada } from "@/features/negociacoes/types";
 import { esquemaNovaNegociacao } from "@/server/esquemas";

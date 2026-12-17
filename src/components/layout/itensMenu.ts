@@ -19,9 +19,7 @@ export interface ItemMenu {
   rotulo: string;
   href: string;
   icone: IconeMenu;
-  /** Rótulo na barra de baixo do celular. Sem ele, o item não vai para a barra. */
   rotuloBarraInferior?: string;
-  /** Ação principal de quem vende. */
   destaque?: boolean;
 }
 
@@ -29,11 +27,9 @@ export interface SecaoMenu {
   id: string;
   titulo?: string;
   itens: ItemMenu[];
-  /** Só o admin vê. A proteção de verdade é no servidor (layout de /configuracao). */
   somenteAdmin?: boolean;
 }
 
-/** Lista única do menu, usada no desktop e no celular. */
 export const secoesMenu: SecaoMenu[] = [
   {
     id: "inicio",
@@ -92,17 +88,14 @@ export const secoesMenu: SecaoMenu[] = [
   },
 ];
 
-/** Itens da barra de baixo do celular, na ordem da lista: Início, Funil, Nova, Cotações. */
 export const itensBarraInferior: ItemMenu[] = secoesMenu
   .flatMap((secao) => secao.itens)
   .filter((item) => item.rotuloBarraInferior !== undefined);
 
-/** Seções que o papel pode ver. */
 export function secoesDoPapel(papel: Papel): SecaoMenu[] {
   return secoesMenu.filter((secao) => !secao.somenteAdmin || papel === "admin");
 }
 
-/** Seções que, no celular, ficam no menu aberto pelo ícone do topo (as que não estão na barra de baixo). */
 export function secoesMenuCelular(papel: Papel): SecaoMenu[] {
   return secoesDoPapel(papel).filter((secao) => secao.id === "configuracao");
 }

@@ -1,7 +1,6 @@
 @layer theme, base, mui, components, utilities;
 @import "tailwindcss";
 
-/* Cores e fontes vêm do tema do MUI (src/theme/theme.ts). */
 @theme inline {
   --color-primary: var(--mui-palette-primary-main);
   --color-primary-dark: var(--mui-palette-primary-dark);
@@ -19,7 +18,6 @@
 
   --font-sans: var(--font-overpass);
 
-  /* Mesmos breakpoints do MUI. */
   --breakpoint-sm: 37.5rem;
   --breakpoint-md: 56.25rem;
   --breakpoint-lg: 75rem;

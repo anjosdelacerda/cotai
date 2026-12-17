@@ -19,7 +19,6 @@ describe("número do WhatsApp", () => {
   it("DDD 55 (RS): 10 e 11 dígitos também recebem o 55 do país", () => {
     expect(numeroParaWhatsApp("55999998888")).toBe("5555999998888");
     expect(numeroParaWhatsApp("5533334444")).toBe("555533334444");
-    // E com o 55 do país já na frente, fica como está.
     expect(numeroParaWhatsApp("5555999998888")).toBe("5555999998888");
   });
 

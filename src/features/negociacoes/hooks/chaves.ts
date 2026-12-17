@@ -1,7 +1,3 @@
-/*
- * Chaves do React Query das listas. Depois de criar, corrigir, gerar cotação ou mover,
- * atualizarListas faz o funil, as cotações e o Início buscarem de novo, sem F5.
- */
 import type { QueryClient } from "@tanstack/react-query";
 
 export const CHAVE_DO_FUNIL = ["negociacoes"] as const;

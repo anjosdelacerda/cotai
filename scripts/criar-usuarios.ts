@@ -1,7 +1,3 @@
-/*
- * Cria (ou atualiza) os dois usuários de teste e seus perfis (npm run banco:usuarios).
- * E-mail, senha e WhatsApp vêm das variáveis TESTE_; nada disso é impresso.
- */
 import type { User } from "@supabase/supabase-js";
 import { criarClienteSecreto } from "@/server/supabase/criarClienteSecreto";
 import type { Database } from "@/types/database.types";
@@ -24,7 +20,6 @@ const cliente = criarClienteSecreto({
   chaveSecreta: exigir("SUPABASE_SECRET_KEY"),
 });
 
-/** Guarda só DDD e número: tira o que não é dígito e o 55 do Brasil, se vier. */
 export function whatsappSemPais(valor: string): string {
   const digitos = valor.replace(/\D/g, "");
   const semPais = digitos.startsWith("55") && digitos.length >= 12 ? digitos.slice(2) : digitos;

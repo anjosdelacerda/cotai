@@ -19,11 +19,8 @@ interface BotoesDaPropostaProps {
   cotacaoId: string;
   codigoPublico: string;
   nomeDoCliente: string;
-  /** Do cadastro do cliente da negociação. */
   celularDoCliente: string;
-  /** "Hyundai Creta 2018". */
   veiculo: string;
-  /** AAAA-MM-DD. */
   validaAte: string;
   vencida: boolean;
 }
@@ -33,12 +30,10 @@ interface Aviso {
   texto: string;
 }
 
-/** O link com o endereço em que o app está aberto: funciona na Vercel e local sem configurar nada. */
 function linkCompleto(codigo: string): string {
   return `${window.location.origin}${caminhoDaProposta(codigo)}`;
 }
 
-/** Enviar pelo WhatsApp, copiar o link e ver a proposta. Só para cotação com planos. */
 export default function BotoesDaProposta({
   cotacaoId,
   codigoPublico,
@@ -56,7 +51,6 @@ export default function BotoesDaProposta({
     const mensagem = mensagemParaOCliente({ nomeDoCliente, veiculo, link: linkCompleto(codigoPublico), validaAte });
     const link = linkDoWhatsApp(celularDoCliente, mensagem);
     if (link === null) return;
-    // Abre no próprio clique (senão o navegador bloqueia) e só depois registra.
     window.open(link, "_blank", "noopener,noreferrer");
     registrar.mutate(cotacaoId, {
       onSuccess: () => setAviso({ tipo: "sucesso", texto: "Envio registrado" }),
@@ -112,7 +106,6 @@ export default function BotoesDaProposta({
           if (motivo !== "clickaway") setAviso(null);
         }}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        // No celular, fica acima da barra de navegação de baixo.
         sx={{ bottom: { xs: "calc(4rem + env(safe-area-inset-bottom) + 0.5rem)", md: "1.5rem" } }}
       >
         {aviso ? (

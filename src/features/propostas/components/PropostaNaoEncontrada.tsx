@@ -1,7 +1,6 @@
 import Typography from "@mui/material/Typography";
 import Folha from "./Folha";
 
-/** A mesma página para código mal formado e para código que não existe. */
 export default function PropostaNaoEncontrada() {
   return (
     <Folha>

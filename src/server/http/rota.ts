@@ -1,7 +1,3 @@
-/*
- * Envolve o handler de uma rota /api: qualquer erro vira { codigo, mensagem } com o status certo.
- * Erro que não é ErroHttp (banco, bug) vai para o log do servidor e a tela recebe só uma mensagem genérica.
- */
 import "server-only";
 import type { NextRequest } from "next/server";
 import { ErroHttp, erros, responderErro } from "./respostas";

@@ -23,11 +23,9 @@ interface TelaInicioProps {
 
 interface NumeroProps {
   titulo: string;
-  /** No celular, onde os três ficam lado a lado. */
   tituloCurto: string;
   valor: number;
   detalhe?: string;
-  /** Sem link, o número só informa. */
   href?: string;
   compacto: boolean;
 }
@@ -78,7 +76,6 @@ export default function TelaInicio({ nome, papel }: TelaInicioProps) {
   const resumo = useInicio();
   const agora = useAgora();
   const tema = useTheme();
-  // No celular os três números ficam lado a lado, pequenos, para "Continue de onde parou" aparecer logo.
   const compacto = useMediaQuery(tema.breakpoints.down("sm"));
   const ehAdmin = papel === "admin";
 

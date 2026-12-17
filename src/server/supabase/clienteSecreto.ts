@@ -1,7 +1,3 @@
-/*
- * Cliente com a chave secreta para o código do Next (rotas e servidor).
- * "server-only" faz o build falhar se um componente do navegador importar este arquivo.
- */
 import "server-only";
 import { criarClienteSecreto, type ClienteSupabase } from "./criarClienteSecreto";
 

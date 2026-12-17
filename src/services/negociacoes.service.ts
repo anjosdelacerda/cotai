@@ -21,7 +21,6 @@ export const negociacoesService = {
     return data;
   },
 
-  /** Todas as que quem está logado pode ver, para o funil. */
   async listar(): Promise<NegociacaoNoFunil[]> {
     const { data } = await http.get<NegociacaoNoFunil[]>("/negociacoes");
     return data;

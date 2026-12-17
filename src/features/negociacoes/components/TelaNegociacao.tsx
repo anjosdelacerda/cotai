@@ -143,7 +143,6 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
 
       <ListaCotacoes cotacoes={negociacao.data.cotacoes} />
 
-      {/* Por último: a barra fica fixa embaixo e reserva o próprio espaço no fim da página. */}
       <BarraGerar
         aoGerar={gerarCotacao}
         bloqueado={!podeGerar || gerar.isSuccess}
@@ -153,7 +152,6 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
         erro={gerar.isError ? gerar.error.mensagem : null}
       />
 
-      {/* No topo: embaixo fica a barra do "Gerar cotação". */}
       <AvisosDeMovimento movimento={movimento} posicao="topo" />
 
       {editando && (
@@ -162,7 +160,6 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
           aoFechar={() => setEditando(false)}
           aoSalvar={() => {
             setEditando(false);
-            // Outro veículo: os ajustes anteriores podem não valer mais.
             setAjustes(AJUSTES_INICIAIS);
           }}
         />

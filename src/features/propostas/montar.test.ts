@@ -54,7 +54,6 @@ function comPlanos(p: PropostaPublica) {
   return p.conteudo;
 }
 
-/** Todos os nomes de campo do objeto, em qualquer profundidade. */
 function chaves(valor: unknown): string[] {
   if (Array.isArray(valor)) return valor.flatMap(chaves);
   if (typeof valor !== "object" || valor === null) return [];
@@ -100,7 +99,6 @@ describe("PropostaPublica", () => {
   it("valores vêm do retrato, sem recalcular", () => {
     const retrato = retratoCom({ plano: "essencial" });
     if (retrato.status !== "ok") throw new Error("esperado ok");
-    // Um retrato adulterado: a proposta mostra o que está gravado, não um novo cálculo.
     const gravado = { ...retrato, planos: retrato.planos.map((pl) => ({ ...pl, mensalidade_final_centavos: 1 })) };
     expect(comPlanos(proposta(gravado)).planos.every((pl) => pl.mensalidade_final_centavos === 1)).toBe(true);
   });

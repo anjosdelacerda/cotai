@@ -3,12 +3,10 @@ import { centavosDoColado } from "./dinheiroColado";
 
 describe("centavosDoColado", () => {
   it.each([
-    // Só dígitos: igual a digitar (os dígitos são centavos).
     ["7782900", 7_782_900],
     ["  7782900 ", 7_782_900],
     ["0", 0],
     ["000123", 123],
-    // Os outros formatos dão o mesmo R$ 77.829,00.
     ["77.829,00", 7_782_900],
     ["R$ 77.829,00", 7_782_900],
     ["R$ 77.829,00", 7_782_900],

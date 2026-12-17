@@ -46,7 +46,6 @@ export default function TelaNovaNegociacao() {
   }
 
   const { bases } = opcoes.data;
-  // Começa na base de quem está logado; a pessoa pode trocar.
   const base = baseEscolhida ?? opcoes.data.base_do_usuario;
   const ocupado = criar.isPending || criar.isSuccess;
 
@@ -87,7 +86,6 @@ export default function TelaNovaNegociacao() {
           base={base}
           aoMudarBase={(nova) => {
             setBaseEscolhida(nova);
-            // Estado que a nova base não atende deixa de valer.
             setVeiculo((v) => ({ ...v, uf: "" }));
           }}
           desativado={ocupado}

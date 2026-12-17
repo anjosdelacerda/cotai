@@ -1,7 +1,3 @@
-/*
- * Monta o retrato da cotação (R26): tudo em texto, pronto para mostrar e para a proposta,
- * sem depender de a tabela continuar igual. Função pura.
- */
 import type {
   Catalogo,
   PlanoCotado,
@@ -15,7 +11,6 @@ import type { ItemComNome, NomesDoResultado, PlanoNoRetrato, RetratoCotacao } fr
 export interface DadosDoRetrato {
   resultado: ResultadoOk | ResultadoForaDaTabela;
   catalogo: Catalogo;
-  /** Data da cotação (AAAA-MM-DD). */
   data: string;
   cliente: DadosCliente;
   veiculo: DadosVeiculo;
@@ -27,7 +22,6 @@ function nomeOuId(lista: { id: string; nome: string }[], id: string): ItemComNom
   return { id, nome: lista.find((item) => item.id === id)?.nome ?? id };
 }
 
-/** Regional, tabela e categoria do resultado com os nomes do catálogo (o cálculo devolve só os códigos). */
 export function nomesDoResultado(
   resultado: ResultadoOk | ResultadoForaDaTabela,
   catalogo: Catalogo,
@@ -39,7 +33,6 @@ export function nomesDoResultado(
   };
 }
 
-/** Um plano calculado no formato do retrato (o mesmo que os cartões mostram). */
 export function planoParaExibir(p: PlanoCotado): PlanoNoRetrato {
   return {
     id: p.plano,
@@ -121,7 +114,6 @@ export function montarRetrato({
   };
 }
 
-/** Número para exibir: 6 dígitos, com zeros à esquerda. */
 export function formatarNumeroCotacao(numero: number): string {
   return String(numero).padStart(6, "0");
 }

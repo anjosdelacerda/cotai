@@ -1,10 +1,3 @@
-/*
- * Prova a proposta pública e o registro de envio com o app rodando (npm run proposta:conferir).
- * Endereço: ACESSO_URL (padrão http://localhost:3000). Usuários: variáveis TESTE_.
- * Usa as cotações que já existem e não cria nenhuma. O registro de envio muda
- * negociacoes.proposta_enviada_em: no fim, devolve o valor que cada uma tinha, mesmo se algo falhar.
- * Não imprime e-mail, senha, cookie, token, chave, celular nem código público.
- */
 import { randomBytes } from "node:crypto";
 import { dataEmSaoPaulo } from "@/domain/cotacao/datas";
 import type { UsuarioSessao } from "@/features/auth/types";
@@ -37,7 +30,6 @@ interface CotacaoExistente {
   placa: string | null;
 }
 
-/** proposta_enviada_em de antes, por negociação: a limpeza devolve exatamente estes valores. */
 const originais = new Map<string, string | null>();
 
 async function lerCotacoes(secreto: ClienteSupabase): Promise<CotacaoExistente[]> {
@@ -74,7 +66,6 @@ async function lerEnvio(secreto: ClienteSupabase, negociacaoId: string): Promise
   return data;
 }
 
-/** Guarda o valor de antes, uma vez por negociação, antes de qualquer pedido que possa mudá-lo. */
 async function guardarOriginal(secreto: ClienteSupabase, negociacaoId: string): Promise<void> {
   if (originais.has(negociacaoId)) return;
   originais.set(negociacaoId, (await lerEnvio(secreto, negociacaoId)).proposta_enviada_em);
@@ -83,7 +74,6 @@ async function guardarOriginal(secreto: ClienteSupabase, negociacaoId: string): 
 const proposta = (nav: Navegador, codigo: string) => nav.pedir(`/proposta/${codigo}`);
 const envio = (nav: Navegador, id: string) => nav.pedir(`/api/cotacoes/${id}/envio`, { method: "POST" });
 
-/** Textos do cliente que não podem aparecer no HTML, em todas as formas que a tela usaria. */
 function proibidos(c: CotacaoExistente): { rotulo: string; texto: string }[] {
   const lista: { rotulo: string; texto: string }[] = [];
   for (const celular of new Set([c.cliente.celular, c.retrato.cliente.celular])) {
@@ -167,7 +157,6 @@ executar(async () => {
       return html.includes(data.nome) ? [] : ["o nome do vendedor não aparece"];
     })());
     verificar("tem o botão Falar no WhatsApp com wa.me", html.includes("Falar no WhatsApp") && html.includes("https://wa.me/55") ? [] : ["sem o botão"]);
-    // Erro de hidratação: ícone do MUI passado como prop por componente do servidor não saía no HTML do servidor.
     verificar("o servidor já desenha o ícone do WhatsApp, e a etiqueta Escolhido não tem ícone do MUI", [
       ...(html.includes('data-testid="WhatsAppIcon"') ? [] : ["o ícone do WhatsApp não veio no HTML do servidor"]),
       ...(html.includes("MuiChip") ? ["ainda há Chip do MUI na proposta"] : []),
@@ -249,7 +238,6 @@ executar(async () => {
       const problemas = esperarStatus(resposta, 200);
       const depois = await lerEnvio(secreto, minhaValida.negociacao_id);
       const gravado = depois.proposta_enviada_em ? new Date(depois.proposta_enviada_em).getTime() : 0;
-      // Margem para relógios um pouco diferentes entre esta máquina e o servidor.
       if (Math.abs(gravado - inicio) > 120_000) problemas.push("a hora gravada não é a de agora");
       if (depois.etapa !== etapaAntes) problemas.push(`a etapa mudou para ${depois.etapa}`);
       verificar("do próprio vendedor, válida: 200, grava a hora e não muda a etapa", problemas);

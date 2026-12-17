@@ -1,8 +1,3 @@
-/*
- * Cálculo da cotação (playbook R1 a R26). Função pura: não lê banco, relógio nem rede.
- * Todos os preços, tetos e listas vêm do catálogo recebido.
- */
-
 import { dataValida, somarDias } from "./datas";
 import { aplicarBps, aplicarDesconto } from "./dinheiro";
 import {
@@ -33,13 +28,10 @@ import type {
   TipoVeiculo,
 } from "./tipos";
 
-/** R22: percentuais de cupom aceitos. */
 export const CUPONS_VALIDOS: readonly number[] = [5, 10, 15];
 
-/** R25: dias de validade da proposta. */
 export const DIAS_DE_VALIDADE = 7;
 
-/** R5: tipos que vão direto para a categoria, sem consultar a lista de veículos. */
 const TIPOS_SEM_LISTA: readonly TipoVeiculo[] = ["caminhao"];
 
 type Passo<T, F> = { ok: true; valor: T } | { ok: false; falha: F };
@@ -58,9 +50,6 @@ function entradaInvalida(campo: CampoEntrada): ResultadoErro {
 const ehInteiroNaoNegativo = (valor: unknown): valor is number =>
   typeof valor === "number" && Number.isSafeInteger(valor) && valor >= 0;
 
-// ---------- Entrada ----------
-
-/** Confere os campos da entrada. Adesões são conferidas em montarPlanos, só nos planos que aparecem. */
 export function validarEntrada(
   entrada: EntradaCotacao,
   categorias: Categoria[],
@@ -74,8 +63,6 @@ export function validarEntrada(
   if (entrada.cupom_pct != null && !CUPONS_VALIDOS.includes(entrada.cupom_pct)) return "cupom_pct";
   return null;
 }
-
-// ---------- R1, R2, R3: regional ----------
 
 export type ErroRegional = Extract<
   CodigoErro,
@@ -98,7 +85,6 @@ export function resolverRegional(
   const ufNormalizada = (uf ?? "").trim().toUpperCase();
 
   if (ufNormalizada === "") {
-    // R2: sem estado, só se a base trabalha com uma regional só.
     if (base.regionais.length !== 1) return falhou("uf_obrigatoria");
     const regional = catalogo.regionais.find((r) => r.id === base.regionais[0]);
     return regional ? sucesso({ base, regional }) : falhou("regional_fora_da_base");
@@ -111,8 +97,6 @@ export function resolverRegional(
   if (!base.regionais.includes(regional.id)) return falhou("regional_fora_da_base");
   return sucesso({ base, regional });
 }
-
-// ---------- R4: tabela vigente ----------
 
 export function escolherTabelaVigente(
   tabelas: Tabela[],
@@ -131,11 +115,8 @@ export function escolherTabelaVigente(
   );
 }
 
-// ---------- R5 a R8: categoria ----------
-
 export interface CategoriaEncontrada {
   categoria: Categoria;
-  /** A marca na lista da categoria; null quando o tipo não usa lista. */
   marca: MarcaNaLista | null;
 }
 
@@ -192,9 +173,6 @@ export function acharCategoria(
   return vencedor ? { categoria: vencedor.categoria, marca: vencedor.marca } : null;
 }
 
-// ---------- R9: ano mínimo ----------
-
-/** Devolve o ano a partir do qual cobre, se o veículo for mais velho; senão null. */
 export function anoNaoCoberto(
   marca: MarcaNaLista | null,
   anoModelo: number | null | undefined,
@@ -202,8 +180,6 @@ export function anoNaoCoberto(
   if (anoModelo == null || marca?.ano_minimo == null) return null;
   return anoModelo < marca.ano_minimo ? marca.ano_minimo : null;
 }
-
-// ---------- R10, R11: faixa e teto ----------
 
 export type FaixaEncontrada =
   | { ok: true; faixa: Faixa }
@@ -226,16 +202,12 @@ export function acharFaixa(
   return faixa ? { ok: true, faixa } : { ok: false, motivo: "sem_faixa", teto_centavos: null };
 }
 
-// ---------- R15, R17: participação ----------
-
 export function calcularParticipacao(faixa: Faixa, valorFipeCentavos: number): ParticipacaoCalculada {
   const p = faixa.participacao;
   return p.tipo === "fixa"
     ? { tipo: "fixa", bps: null, valor_centavos: p.centavos }
     : { tipo: "percentual", bps: p.bps, valor_centavos: aplicarBps(valorFipeCentavos, p.bps) };
 }
-
-// ---------- R12 a R24: planos ----------
 
 export interface DadosPlanos {
   planos: Plano[];
@@ -253,7 +225,6 @@ export interface EscolhasPlanos {
   cupom_pct?: number | null;
 }
 
-/** R12: planos com mensalidade na faixa e que atendem a regional, na ordem. */
 export function planosDisponiveis(planos: Plano[], faixa: Faixa, regionalId: string): Plano[] {
   return planos
     .filter((p) => faixa.mensalidades[p.id] !== undefined && p.regionais.includes(regionalId))
@@ -288,7 +259,6 @@ export function montarPlanos(
     const composicao = plano.composicao[dados.regionalId] ?? { servicos: [], adicionais: [] };
     const pedidos = new Set(escolhas.adicionais?.[plano.id] ?? []);
 
-    // R19: só os da composição, com o preço dela; na ordem da composição.
     const oferecidos = composicao.adicionais.map((item) => ({
       adicional: item.adicional,
       nome: adicionalPorId.get(item.adicional)?.nome ?? item.adicional,
@@ -297,7 +267,6 @@ export function montarPlanos(
     }));
     const marcados = oferecidos.filter((a) => a.marcado);
 
-    // R21: conflito nos dois sentidos.
     for (const [i, a] of marcados.entries()) {
       for (const b of marcados.slice(i + 1)) {
         if (adicionaisConflitam(adicionalPorId.get(a.adicional), adicionalPorId.get(b.adicional))) {
@@ -306,7 +275,6 @@ export function montarPlanos(
       }
     }
 
-    // R23: adesão combinada, de zero para cima.
     const combinada = escolhas.adesoes?.[plano.id];
     if (combinada != null && !ehInteiroNaoNegativo(combinada)) {
       return falhou(entradaInvalida("adesoes"));
@@ -315,10 +283,8 @@ export function montarPlanos(
     const mensalidadeOriginal = dados.faixa.mensalidades[plano.id];
     const adicionaisCentavos = marcados.reduce((soma, a) => soma + a.preco_centavos, 0);
     const semDesconto = mensalidadeOriginal + adicionaisCentavos;
-    // R20, R22, R24
     const mensalidadeFinal = cupom === null ? semDesconto : aplicarDesconto(semDesconto, cupom);
 
-    // R18
     const servicos = composicao.servicos.map((item) => {
       const nome = servicoPorId.get(item.servico)?.nome ?? item.servico;
       return item.detalhe ? `${nome} — ${item.detalhe}` : nome;
@@ -345,8 +311,6 @@ export function montarPlanos(
 
   return sucesso(cotados);
 }
-
-// ---------- Cotação completa ----------
 
 export function cotar(entrada: EntradaCotacao, catalogo: Catalogo): ResultadoCotacao {
   const campoInvalido = validarEntrada(entrada, catalogo.categorias);

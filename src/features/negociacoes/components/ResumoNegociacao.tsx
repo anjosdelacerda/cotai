@@ -12,7 +12,6 @@ import { ROTULO_DO_TIPO, type Negociacao } from "../types";
 interface ResumoNegociacaoProps {
   negociacao: Negociacao;
   aoEditar: () => void;
-  /** A etapa, com o mesmo "Mover para" do funil. */
   etapa: ReactNode;
 }
 

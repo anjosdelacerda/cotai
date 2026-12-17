@@ -1,7 +1,3 @@
-/*
- * Sessão: POST entra, DELETE sai, GET diz quem está logado.
- * O navegador só fala com esta rota; quem fala com o Supabase é o servidor.
- */
 import { z } from "zod";
 import { caminhoDeVolta } from "@/features/auth/caminhoDeVolta";
 import type { RespostaEntrar, UsuarioSessao } from "@/features/auth/types";
@@ -26,7 +22,6 @@ export const POST = rota(async (request) => {
 
   const { error } = await cliente.auth.signInWithPassword({ email, password: senha });
   if (error) {
-    // Credencial errada não diz qual dos dois. Outras falhas (rede, limite) vão para o log.
     if (error.code === "invalid_credentials" || error.status === 400) throw credenciaisInvalidas();
     if (error.status === 429) {
       throw new ErroHttp(429, "muitas_tentativas", "Muitas tentativas seguidas. Aguarde um pouco e tente de novo.");
@@ -37,7 +32,6 @@ export const POST = rota(async (request) => {
 
   const situacao = await lerSituacao(cliente);
   if (situacao.tipo !== "ativo") {
-    // Login certo, mas sem perfil ou desativado: encerra a sessão que acabou de abrir.
     await cliente.auth.signOut({ scope: "local" });
     throw erros.acessoDesativado();
   }
@@ -48,7 +42,6 @@ export const POST = rota(async (request) => {
 export const DELETE = rota(async () => {
   const cliente = await clienteSessao();
   const { error } = await cliente.auth.signOut({ scope: "local" });
-  // Mesmo se o Supabase falhar, os cookies já foram apagados pelo signOut local.
   if (error) console.error("[api] DELETE /api/sessao:", error.code ?? error.status);
   return new Response(null, { status: 204, headers: { "Cache-Control": "private, no-store" } });
 });

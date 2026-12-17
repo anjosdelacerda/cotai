@@ -1,4 +1,3 @@
-/* Os números do Início, contados no banco com a sessão (RLS): do vendedor, os seus; do admin, os da equipe. */
 import type { ResumoInicio } from "@/features/inicio/types";
 import { responderJson } from "@/server/http/respostas";
 import { rota } from "@/server/http/rota";

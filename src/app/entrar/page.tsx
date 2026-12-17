@@ -14,7 +14,6 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
   const volta = texto(parametros.volta);
   const situacao = await situacaoDaSessao();
 
-  // Só quem tem perfil ativo é levado adiante; desativado fica aqui (sem ida e volta).
   if (situacao.tipo === "ativo") redirect(caminhoDeVolta(volta));
 
   return (

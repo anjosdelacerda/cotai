@@ -13,7 +13,6 @@ import { useRotaAtiva } from "./useRotaAtiva";
 
 interface ListaMenuProps {
   secoes: SecaoMenu[];
-  /** Chamado ao escolher um item (usado para fechar o menu no celular). */
   aoNavegar?: () => void;
 }
 

@@ -12,17 +12,12 @@ interface MoverParaProps {
   etapaAtual: EtapaFunil;
   aoEscolher: (destino: EtapaFunil) => void;
   desativado?: boolean;
-  /** Texto do botão. No funil, "Mover para"; na negociação, a etapa atual. */
   rotulo?: string;
-  /** Para o leitor de tela saber de qual negociação é o botão. */
   descricao?: string;
-  /** Ocupa a largura disponível. */
   larguraTotal?: boolean;
-  /** Etapas que não entram no menu, além da atual (ex.: a do botão principal do cartão). */
   excluir?: readonly EtapaFunil[];
 }
 
-/** Botão com as outras etapas. Funciona com toque e teclado (setas, Enter, Esc). */
 export default function MoverPara({
   etapaAtual,
   aoEscolher,

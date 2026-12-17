@@ -34,7 +34,6 @@ export default function FormularioEntrar({ volta }: FormularioEntrarProps) {
   const [errosDosCampos, setErrosDosCampos] = useState<ErrosDosCampos>({});
   const entrar = useEntrar();
 
-  // Depois do sucesso a página está sendo trocada: o botão continua carregando.
   const ocupado = entrar.isPending || entrar.isSuccess;
 
   const enviar = (evento: FormEvent<HTMLFormElement>) => {

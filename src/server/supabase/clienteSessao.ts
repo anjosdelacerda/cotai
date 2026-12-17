@@ -1,8 +1,3 @@
-/*
- * Cliente do Supabase com a chave pública e os cookies da requisição (@supabase/ssr).
- * Criado a cada requisição; nunca compartilhado. O RLS vale com o usuário logado.
- * Cookies httpOnly: o navegador não lê o token, e não fala direto com o Supabase.
- */
 import "server-only";
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
@@ -26,7 +21,6 @@ function configuracao(): { url: string; chavePublica: string } {
   return { url, chavePublica };
 }
 
-/** Para rotas /api e telas do servidor. Em tela (Server Component) não dá para gravar cookie; o proxy cuida disso. */
 export async function clienteSessao(): Promise<ClienteSupabase> {
   const { url, chavePublica } = configuracao();
   const loja = await cookies();
@@ -39,17 +33,12 @@ export async function clienteSessao(): Promise<ClienteSupabase> {
         try {
           for (const { name, value, options } of novos) loja.set(name, value, { ...options, ...opcoesDosCookies });
         } catch {
-          // Server Component: não pode gravar cookie. O proxy já renovou a sessão nesta requisição.
         }
       },
     },
   });
 }
 
-/**
- * Para o proxy: lê os cookies da requisição e guarda os novos (e os cabeçalhos de cache)
- * para aplicar em qualquer resposta, inclusive num redirecionamento.
- */
 export function clienteSessaoNoProxy(request: NextRequest): {
   cliente: ClienteSupabase;
   aplicar: <R extends NextResponse>(resposta: R) => R;

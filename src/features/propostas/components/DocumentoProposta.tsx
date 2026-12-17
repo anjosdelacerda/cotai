@@ -13,16 +13,10 @@ import BotaoWhatsApp from "./BotaoWhatsApp";
 import Folha from "./Folha";
 import PlanoDaProposta from "./PlanoDaProposta";
 
-/*
- * Componente do servidor. Ícone do MUI não entra aqui como prop (deu erro de hidratação):
- * o botão do WhatsApp, que tem ícone, é um componente do navegador e recebe só o link.
- */
-
 interface DocumentoPropostaProps {
   proposta: PropostaPublica;
 }
 
-/** Uma seção da folha. A linha fina entre seções vem da Folha. */
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 px-4 py-6 sm:px-8" aria-label={titulo}>
@@ -60,7 +54,6 @@ function Veiculo({ veiculo }: { veiculo: PropostaPublica["veiculo"] }) {
           </Typography>
         )}
       </div>
-      {/* Lado a lado também no celular. */}
       <dl className="m-0 grid grid-cols-2 gap-3">
         <Dado rotulo="Valor FIPE">{formatarReais(veiculo.valor_fipe_centavos)}</Dado>
         {veiculo.estado !== null && <Dado rotulo="Circula em">{veiculo.estado}</Dado>}
@@ -69,7 +62,6 @@ function Veiculo({ veiculo }: { veiculo: PropostaPublica["veiculo"] }) {
   );
 }
 
-/** No computador, uma coluna por plano: com 2, metade cada; com 1, a largura toda. Até 3 colunas. */
 const COLUNAS_DOS_PLANOS: Record<number, string> = {
   1: "grid-cols-1",
   2: "grid-cols-1 sm:grid-cols-2",
@@ -92,7 +84,6 @@ function Planos({ conteudo }: { conteudo: PropostaComPlanos }) {
   );
 }
 
-/** Fora da tabela: só a frase, sem o título "Seus planos" (não há plano embaixo) e sem o motivo interno. */
 function SemPlanos() {
   return (
     <section className="px-4 py-6 sm:px-8" aria-label="Planos">
@@ -145,7 +136,6 @@ function Vendedor({ vendedor, numero }: { vendedor: PropostaPublica["vendedor"];
   );
 }
 
-/** A proposta pública: um documento para ler no celular. Tudo vem do retrato gravado. */
 export default function DocumentoProposta({ proposta }: DocumentoPropostaProps) {
   const numero = formatarNumeroCotacao(proposta.numero);
   const { conteudo } = proposta;
@@ -177,7 +167,6 @@ export default function DocumentoProposta({ proposta }: DocumentoPropostaProps) 
       <Veiculo veiculo={proposta.veiculo} />
       {conteudo.status === "ok" ? <Planos conteudo={conteudo} /> : <SemPlanos />}
 
-      {/* Lado a lado no computador, um embaixo do outro no celular, com linha fina entre os dois. */}
       <div
         className={`grid grid-cols-1 divide-y divide-borda ${
           conteudo.status === "ok" ? "sm:grid-cols-2 sm:divide-x sm:divide-y-0" : ""

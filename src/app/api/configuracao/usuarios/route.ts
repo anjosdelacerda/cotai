@@ -1,7 +1,3 @@
-/*
- * Lista os usuários (perfis). Só admin.
- * Usa o cliente da sessão: o RLS de perfis já deixa o admin ver todos, então a chave secreta não é necessária.
- */
 import { responderJson } from "@/server/http/respostas";
 import { rota } from "@/server/http/rota";
 import { exigirAdmin } from "@/server/sessao";

@@ -19,13 +19,11 @@ export type AtualizarAjustes = (atualizar: (anterior: AjustesCotacao) => Ajustes
 
 interface PainelPlanosProps {
   resultado: ResultadoCotacao | undefined;
-  /** Esperando um cálculo (o primeiro ou um novo, com os valores antigos na tela). */
   calculando: boolean;
   erro: ErroApi | null;
   aoTentarDeNovo: () => void;
   ajustes: AjustesCotacao;
   aoMudarAjustes: AtualizarAjustes;
-  /** Simulação: nada é gravado. */
   simulacao?: boolean;
 }
 
@@ -58,7 +56,6 @@ export default function PainelPlanos({
     (plano: string, centavos: number | null) =>
       aoMudarAjustes((a) => {
         const adesoes = { ...a.adesoes };
-        // Campo apagado volta para a de tabela; zero é zero.
         if (centavos === null) delete adesoes[plano];
         else adesoes[plano] = centavos;
         return { ...a, adesoes };

@@ -1,7 +1,3 @@
-/*
- * Quem está logado e o que pode fazer. Papel e ativo vêm SEMPRE da tabela perfis,
- * nunca do que o navegador mandou. Nas telas, cache() garante uma leitura por requisição.
- */
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
@@ -15,7 +11,6 @@ export type SituacaoSessao =
   | { tipo: "desativado" }
   | { tipo: "ativo"; usuario: UsuarioSessao };
 
-/** Lê a sessão (getClaims, nunca getSession) e o perfil. Falha do banco vira exceção, não "anônimo". */
 export async function lerSituacao(cliente: ClienteSupabase): Promise<SituacaoSessao> {
   const { data, error } = await cliente.auth.getClaims();
   if (error || !data) return { tipo: "anonimo" };
@@ -40,10 +35,7 @@ export async function lerSituacao(cliente: ClienteSupabase): Promise<SituacaoSes
   };
 }
 
-/** Uma leitura por requisição nas telas do servidor (layouts e páginas). */
 export const situacaoDaSessao = cache(async (): Promise<SituacaoSessao> => lerSituacao(await clienteSessao()));
-
-// ---------- Telas ----------
 
 export async function exigirUsuarioNaPagina(): Promise<UsuarioSessao> {
   const situacao = await situacaoDaSessao();
@@ -52,14 +44,11 @@ export async function exigirUsuarioNaPagina(): Promise<UsuarioSessao> {
   return situacao.usuario;
 }
 
-/** Vendedor que digitar um endereço de admin vai para o início. */
 export async function exigirAdminNaPagina(): Promise<UsuarioSessao> {
   const usuario = await exigirUsuarioNaPagina();
   if (usuario.papel !== "admin") redirect("/inicio");
   return usuario;
 }
-
-// ---------- Rotas /api ----------
 
 export interface SessaoDaRota {
   cliente: ClienteSupabase;
@@ -72,7 +61,6 @@ function exigirAtivo(situacao: SituacaoSessao): UsuarioSessao {
   return situacao.usuario;
 }
 
-/** Devolve o cliente da sessão junto, para a rota usar o mesmo nas consultas (RLS do usuário). */
 export async function exigirUsuario(): Promise<SessaoDaRota> {
   const cliente = await clienteSessao();
   return { cliente, usuario: exigirAtivo(await lerSituacao(cliente)) };
