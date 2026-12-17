@@ -1,7 +1,3 @@
-/*
- * Esquemas Zod das rotas de negociação e cotação. As mensagens vão direto para a tela.
- * As regras de negócio (cupom válido, adesão de zero para cima, data existente) ficam no domínio.
- */
 import "server-only";
 import { z } from "zod";
 import { formatarReais } from "@/domain/cotacao/dinheiro";
@@ -79,7 +75,6 @@ export const esquemaCorrecaoNegociacao = z
   })
   .refine((c) => c.base !== undefined || c.cliente !== undefined || c.veiculo !== undefined, "Nada para corrigir.");
 
-/** Ajustes da cotação. Campos de preço que vierem a mais são descartados pelo Zod. */
 const camposDeAjuste = {
   plano: z.string().nullish(),
   adicionais: z.record(z.string(), z.array(z.string())).nullish(),

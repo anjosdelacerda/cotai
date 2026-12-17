@@ -5,7 +5,6 @@ import { useCallback } from "react";
 import type { TipoVeiculo } from "@/domain/cotacao/tipos";
 import { fipeService } from "@/services/fipe.service";
 
-/** A tabela FIPE muda uma vez por mês: guarda por um dia e não repete pedido à toa (limite diário). */
 const UM_DIA = 24 * 60 * 60 * 1000;
 const comuns = { staleTime: UM_DIA, gcTime: UM_DIA, retry: 1, refetchOnWindowFocus: false } as const;
 
@@ -38,7 +37,6 @@ const opcoesDoValor = (tipo: TipoVeiculo, marca: string, modelo: string, ano: st
     ...comuns,
   });
 
-/** Busca o valor só quando o ano é escolhido (é um evento, não um carregamento da tela). */
 export function useBuscarValorFipe() {
   const clienteConsultas = useQueryClient();
   return useCallback(

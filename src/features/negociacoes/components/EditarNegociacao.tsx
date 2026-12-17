@@ -37,7 +37,6 @@ interface EditarNegociacaoProps {
   aoSalvar: () => void;
 }
 
-/** Janela para corrigir cliente, veículo e base. Abre já preenchida. */
 export default function EditarNegociacao({ negociacao, aoFechar, aoSalvar }: EditarNegociacaoProps) {
   const tema = useTheme();
   const telaCheia = useMediaQuery(tema.breakpoints.down("sm"));

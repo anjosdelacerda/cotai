@@ -37,7 +37,6 @@ interface CamposVeiculoProps {
   bases: BaseComRegionais[];
   base: string;
   aoMudarBase: (base: string) => void;
-  /** A simulação não precisa de placa. */
   comPlaca?: boolean;
   desativado?: boolean;
 }
@@ -45,11 +44,9 @@ interface CamposVeiculoProps {
 const TIPOS: TipoVeiculo[] = ["carro", "moto", "caminhao"];
 const nomeFipe = (item: ItemFipe) => item.name;
 
-/** Busca da lista: sem maiúscula, acento, espaço, traço, ponto e barra, palavras em qualquer ordem. */
 const filtrar = (opcoes: ItemFipe[], { inputValue }: { inputValue: string }) =>
   filtrarPorNome(opcoes, inputValue, nomeFipe);
 
-/** O código da FIPE cujo nome inteiro é o digitado: vale como escolhido na lista. */
 function codigoIgual(opcoes: ItemFipe[] | undefined, texto: string): string | null {
   return acharPeloNome(opcoes, texto, nomeFipe)?.code ?? null;
 }
@@ -88,8 +85,6 @@ export default function CamposVeiculo({
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   const estadoEscolhido = estados.find((estado) => estado.uf === veiculo.uf) ?? null;
 
-  // Nome inteiro digitado antes de a lista chegar (ou vindo da negociação salva): vale como escolhido,
-  // para a próxima lista carregar.
   const marcaDigitada = codigoIgual(marcas.data, veiculo.marca);
   useEffect(() => {
     if (marcaDigitada === null) return;
@@ -114,7 +109,6 @@ export default function CamposVeiculo({
     aoMudar((v) => ({
       ...v,
       tipo,
-      // Outra lista da FIPE: o que veio dela não vale mais.
       marca: v.fipe.marca !== null ? "" : v.marca,
       modelo: v.fipe.modelo !== null ? "" : v.modelo,
       ano: v.fipe.ano !== null ? "" : v.ano,
@@ -122,7 +116,6 @@ export default function CamposVeiculo({
       fipe: FIPE_VAZIA,
     }));
 
-  /** Trocar a marca limpa modelo, ano e valor que vieram da FIPE, para não misturar carros. */
   const mudarMarca = (texto: string, codigo: string | null) =>
     aoMudar((v) => {
       if (texto === v.marca && codigo === v.fipe.marca) return v;
@@ -162,7 +155,6 @@ export default function CamposVeiculo({
       .then((resposta) => {
         const centavos = lerReais(resposta.price);
         if (centavos === null) throw new Error("preço ilegível");
-        // Só aplica se a pessoa ainda está no mesmo ano (pode ter trocado enquanto esperava).
         aoMudar((v) =>
           v.fipe.ano === item.code && v.fipe.modelo === modelo
             ? { ...v, valor: centavos, fipe: { ...v.fipe, valor: true } }
@@ -331,7 +323,6 @@ export default function CamposVeiculo({
           ))}
         </TextField>
 
-        {/* Só da lista (sem texto livre). "sp" ou "são p" acham São Paulo; Enter escolhe o primeiro. */}
         <Autocomplete
           options={estados}
           value={estadoEscolhido}

@@ -21,7 +21,6 @@ interface BarraSuperiorProps {
   usuario: UsuarioSessao;
 }
 
-/** Barra do topo no celular: logo e o menu da conta (nome, papel, Sair e, para o admin, Configuração). */
 export default function BarraSuperior({ usuario }: BarraSuperiorProps) {
   const [menuAberto, setMenuAberto] = useState(false);
   const fecharMenu = () => setMenuAberto(false);

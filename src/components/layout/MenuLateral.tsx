@@ -11,7 +11,6 @@ interface MenuLateralProps {
   usuario: UsuarioSessao;
 }
 
-/** Menu lateral fixo do desktop (md para cima). Só a lista rola; topo e rodapé ficam sempre visíveis. */
 export default function MenuLateral({ usuario }: MenuLateralProps) {
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col border-r border-borda bg-papel md:flex">

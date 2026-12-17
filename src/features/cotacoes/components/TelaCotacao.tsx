@@ -39,11 +39,9 @@ function Item({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   );
 }
 
-/** Mostra o retrato gravado. Não recalcula nada. */
 export default function TelaCotacao({ id }: TelaCotacaoProps) {
   const cotacao = useCotacaoGravada(id);
   const agora = useAgora();
-  // Lido uma vez ao abrir: o aviso fica até sair desta tela, e não volta ao abrir de novo.
   const [recemGerada] = useState(() => foiRecemGerada(id));
   useEffect(() => () => esquecerRecemGerada(id), [id]);
 

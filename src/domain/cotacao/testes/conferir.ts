@@ -1,9 +1,3 @@
-/*
- * Comparação usada pelos testes e pelo script banco:conferir.
- * divergencias segue a regra do toMatchObject: todo campo do esperado tem que estar igual no
- * resultado; listas têm que ter o mesmo tamanho; campos a mais no resultado não importam.
- */
-
 const ehObjeto = (valor: unknown): valor is Record<string, unknown> =>
   typeof valor === "object" && valor !== null && !Array.isArray(valor);
 
@@ -30,7 +24,6 @@ export function divergencias(atual: unknown, esperado: unknown, caminho = "resul
     : [`${caminho}: esperado ${mostrar(esperado)}, veio ${mostrar(atual)}`];
 }
 
-/** Igualdade completa: os dois lados com exatamente os mesmos campos e valores. */
 export function diferencasCompletas(atual: unknown, esperado: unknown, caminho = "resultado"): string[] {
   if (Array.isArray(esperado) || ehObjeto(esperado)) {
     const faltando = divergencias(atual, esperado, caminho);

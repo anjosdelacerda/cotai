@@ -10,9 +10,7 @@ import FormularioEntrar from "./FormularioEntrar";
 
 interface TelaEntrarProps {
   volta: string | null;
-  /** Mostra o aviso de acesso desativado. */
   avisoDesativado: boolean;
-  /** Há uma sessão aberta de quem está desativado: apagar ao abrir a tela. */
   limparSessao: boolean;
 }
 

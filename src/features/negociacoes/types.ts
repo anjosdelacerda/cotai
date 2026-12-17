@@ -20,7 +20,6 @@ export const ROTULO_DO_TIPO: Record<TipoVeiculo, string> = {
 
 export interface DadosCliente {
   nome: string;
-  /** Só dígitos, com DDD, sem o 55. */
   celular: string;
   email: string | null;
 }
@@ -32,7 +31,6 @@ export interface DadosVeiculo {
   ano_modelo: number | null;
   valor_fipe_centavos: number;
   uf: string | null;
-  /** Maiúsculas, sem traço. */
   placa: string | null;
 }
 
@@ -81,6 +79,5 @@ export interface Negociacao {
   base: { id: string; nome: string | null };
   cliente: DadosCliente & { id: string };
   veiculo: DadosVeiculo;
-  /** Mais nova primeiro. */
   cotacoes: CotacaoDaNegociacao[];
 }

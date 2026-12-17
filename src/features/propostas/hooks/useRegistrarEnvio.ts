@@ -6,7 +6,6 @@ import type { ErroApi } from "@/services/http";
 import { propostasService } from "@/services/propostas.service";
 import type { EnvioRegistrado } from "../types";
 
-/** Registra o envio pelo WhatsApp e faz o Início (propostas de hoje) e o funil buscarem de novo. */
 export function useRegistrarEnvio() {
   const clienteConsultas = useQueryClient();
   return useMutation<EnvioRegistrado, ErroApi, string>({

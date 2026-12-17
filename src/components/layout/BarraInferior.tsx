@@ -7,7 +7,6 @@ import Paper from "@mui/material/Paper";
 import { itensBarraInferior } from "./itensMenu";
 import { useRotaAtiva } from "./useRotaAtiva";
 
-/** Barra de navegação de baixo, só no celular. */
 export default function BarraInferior() {
   const estaAtivo = useRotaAtiva();
   const itemAtivo = itensBarraInferior.find((item) => estaAtivo(item.href));

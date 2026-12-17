@@ -4,7 +4,6 @@ import Typography from "@mui/material/Typography";
 interface CabecalhoPaginaProps {
   titulo: string;
   descricao?: string;
-  /** Botões ou links da página, alinhados à direita no desktop. */
   acoes?: ReactNode;
 }
 

@@ -9,6 +9,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import AddRounded from "@mui/icons-material/AddRounded";
 import Separado from "@/components/Separado";
+import { marca } from "@/config/marca";
 import type { Papel } from "@/features/auth/types";
 import { textoDaMensalidade, textoDoTempoNaEtapa } from "@/features/funil/funil";
 import { useAgora } from "@/features/funil/hooks/useAgora";
@@ -23,11 +24,9 @@ interface TelaInicioProps {
 
 interface NumeroProps {
   titulo: string;
-  /** No celular, onde os três ficam lado a lado. */
   tituloCurto: string;
   valor: number;
   detalhe?: string;
-  /** Sem link, o número só informa. */
   href?: string;
   compacto: boolean;
 }
@@ -78,7 +77,6 @@ export default function TelaInicio({ nome, papel }: TelaInicioProps) {
   const resumo = useInicio();
   const agora = useAgora();
   const tema = useTheme();
-  // No celular os três números ficam lado a lado, pequenos, para "Continue de onde parou" aparecer logo.
   const compacto = useMediaQuery(tema.breakpoints.down("sm"));
   const ehAdmin = papel === "admin";
 
@@ -123,7 +121,7 @@ export default function TelaInicio({ nome, papel }: TelaInicioProps) {
         {cabecalho}
         <Paper variant="outlined" className="flex flex-col items-start gap-3 p-5">
           <Typography variant="h6" component="h2" className="font-bold">
-            Boas-vindas ao Cotai
+            Boas-vindas ao {marca.nome}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {ehAdmin

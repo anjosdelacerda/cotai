@@ -1,4 +1,3 @@
-/* Apoio dos testes: lê docs/teste/dados.json como está. Só os testes usam este arquivo. */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Catalogo, EntradaCotacao } from "../tipos";

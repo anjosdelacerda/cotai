@@ -1,20 +1,11 @@
-/*
- * Os 25 casos da contraprova, como dados. Usados pelo contraprova.test.ts (catálogo do dados.json)
- * e pelo script banco:conferir (catálogo lido do banco).
- * Resultados calculados por fora. Se algum divergir, o valor esperado NÃO muda: a regra é revista.
- */
 import type { EntradaCotacao, ResultadoCotacao } from "../tipos";
 import { diferencasCompletas, divergencias } from "./conferir";
 
 export interface EsperadoContraprova {
-  /** Campos que o resultado tem que ter (regra do toMatchObject). */
   campos?: Record<string, unknown>;
-  /** Mensalidade original de cada plano que apareceu: exatamente estes planos. */
   mensalidades?: Record<string, number>;
-  /** Mensalidade final de cada plano que apareceu: exatamente estes planos. */
   finais?: Record<string, number>;
   participacao_centavos?: number;
-  /** O resultado tem que ser idêntico ao desta outra entrada. */
   igual_a?: EntradaCotacao;
 }
 
@@ -216,7 +207,6 @@ function porPlano(
   return Object.fromEntries(resultado.planos.map((p) => [p.plano, valor(p)]));
 }
 
-/** Confere um caso e devolve a lista do que divergiu (vazia quando bate). */
 export async function conferirContraprova(caso: CasoContraprova, cotar: Cotador): Promise<string[]> {
   const resultado = await cotar(caso.entrada);
   const { campos, mensalidades, finais, participacao_centavos, igual_a } = caso.esperado;

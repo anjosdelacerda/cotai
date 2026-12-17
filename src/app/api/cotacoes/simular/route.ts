@@ -1,8 +1,3 @@
-/*
- * Só admin: igual ao calcular, mas em qualquer data. Não grava nada.
- * Devolve o resultado do cálculo sem mudança e, ao lado, os nomes de regional, tabela e categoria
- * (fora da tabela, o cálculo só traz os códigos).
- */
 import { nomesDoResultado } from "@/features/cotacoes/retrato";
 import type { RespostaSimulacao } from "@/features/cotacoes/types";
 import { calcularNoServidor } from "@/server/cotacao/calcular";

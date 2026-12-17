@@ -15,11 +15,6 @@ import type {
   ResultadoCotacao,
 } from "../types";
 
-/*
- * Cálculo: a chave é o pedido inteiro. Cada ajuste vira uma chave nova; o React Query só mostra
- * a resposta da chave atual, então uma resposta atrasada nunca passa por cima da mais nova.
- * keepPreviousData mantém os valores antigos na tela enquanto o novo cálculo não chega.
- */
 export function useCalculo(pedido: PedidoCalculo | null) {
   return useQuery<ResultadoCotacao, ErroApi>({
     queryKey: ["calculo", pedido],
@@ -54,12 +49,10 @@ export function useCotacaoGravada(id: string) {
   return useQuery<CotacaoGravada, ErroApi>({
     queryKey: ["cotacao", id],
     queryFn: () => cotacoesService.ler(id),
-    // O retrato não muda: não precisa buscar de novo.
     staleTime: Infinity,
   });
 }
 
-/** Todas as cotações que quem está logado pode ver, mais recentes primeiro. */
 export function useListaDeCotacoes() {
   return useQuery<CotacaoNaLista[], ErroApi>({
     queryKey: CHAVE_DAS_COTACOES,

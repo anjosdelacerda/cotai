@@ -1,8 +1,3 @@
-/*
- * GET: lista as cotações que quem está logado pode ver (RLS), mais recentes primeiro.
- * POST: gera a cotação. Recebe só a negociação e os ajustes; veículo, data, regional e preços
- * são do servidor. Grava o retrato (R26), inclusive fora da tabela. Resultado "erro" não grava.
- */
 import type { CotacaoCriada, CotacaoNaLista } from "@/features/cotacoes/types";
 import { montarRetrato } from "@/features/cotacoes/retrato";
 import { calcularNoServidor, hojeEmSaoPaulo } from "@/server/cotacao/calcular";
@@ -23,7 +18,6 @@ export const POST = rota(async (request) => {
   const { cliente, usuario } = await exigirUsuario();
   const pedido = await lerCorpo(request, esquemaGerar);
 
-  // Com a sessão: se a pessoa não enxerga a negociação, para aqui.
   const negociacao = await lerNegociacao(cliente, pedido.negociacao_id);
   if (!negociacao) throw erros.naoEncontrado("Negociação não encontrada.");
 

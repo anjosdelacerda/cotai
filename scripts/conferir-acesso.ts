@@ -1,11 +1,3 @@
-/*
- * Prova o login e a proteção com o app rodando (npm run acesso:conferir).
- * Endereço: ACESSO_URL (padrão http://localhost:3000). Usuários: variáveis TESTE_.
- * Não imprime e-mail, senha, cookie nem token.
- * Para provar o caso "acesso desativado", desativa o vendedor por alguns segundos e o reativa no fim.
- * Isso é feito logado como admin com a chave pública: o RLS de perfis já deixa o admin alterar,
- * então a chave secreta não é usada.
- */
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
@@ -32,7 +24,6 @@ async function conferirDesativado(vendedor: Credenciais, admin: Credenciais): Pr
   const { error: erroAdmin } = await banco.auth.signInWithPassword({ email: admin.email, password: admin.senha });
   if (erroAdmin) throw new Error(`Não consegui entrar como admin no Supabase: ${erroAdmin.message}`);
 
-  // Sessão do vendedor aberta ANTES de desativar: simula quem já estava logado.
   const jaLogado = new Navegador();
   await entrar(jaLogado, vendedor);
   const id = campo(await lerJson(await jaLogado.pedir("/api/sessao")), "id");
@@ -78,7 +69,7 @@ async function conferirDesativado(vendedor: Credenciais, admin: Credenciais): Pr
   } finally {
     await mudarAtivo(true);
     await jaLogado.pedir("/api/sessao", { method: "DELETE" });
-    await banco.auth.signOut();
+    await banco.auth.signOut({ scope: "local" });
   }
 
   const deNovo = new Navegador();
@@ -97,7 +88,6 @@ executar(async () => {
 
   console.log(`Conferência do acesso em ${BASE_URL}`);
 
-  // ---------- Sem login ----------
   console.log("\nSem login");
   const anonimo = new Navegador();
   verificar(
@@ -114,7 +104,6 @@ executar(async () => {
   );
   verificar("/entrar abre", esperarStatus(await anonimo.pedir("/entrar"), 200));
 
-  // ---------- Senha errada ----------
   console.log("\nSenha errada");
   const errado = new Navegador();
   const respostaErrada = await entrar(errado, { email: vendedor.email, senha: `errada-${randomUUID()}` });
@@ -134,7 +123,6 @@ executar(async () => {
       : ["mensagem diferente da de senha errada"]),
   ]);
 
-  // ---------- Vendedor ----------
   console.log("\nVendedor");
   const navVendedor = new Navegador();
   const loginVendedor = await entrar(navVendedor, vendedor);
@@ -168,7 +156,6 @@ executar(async () => {
     esperarRedirecionamento(await navVendedor.pedir("/entrar"), "/inicio"),
   );
 
-  // ---------- Volta para fora do site ----------
   console.log("\nEndereço de volta");
   for (const volta of ["//exemplo.com", "https://exemplo.com/roubo", "/\\exemplo.com"]) {
     const nav = new Navegador();
@@ -185,14 +172,12 @@ executar(async () => {
     esperarRedirecionamento(await navVendedor.pedir("/entrar?volta=%2Fcotacoes"), "/cotacoes"),
   );
 
-  // ---------- Sair (vendedor) ----------
   const sairVendedor = await navVendedor.pedir("/api/sessao", { method: "DELETE" });
   verificar("vendedor sai (204) e os cookies são apagados", [
     ...esperarStatus(sairVendedor, 204),
     ...(navVendedor.temCookies ? ["sobrou cookie de sessão"] : []),
   ]);
 
-  // ---------- Admin ----------
   console.log("\nAdmin");
   const navAdmin = new Navegador();
   verificar("entra", esperarStatus(await entrar(navAdmin, admin), 200));
@@ -211,7 +196,6 @@ executar(async () => {
       .map((c) => `falta o campo ${c}`),
   ]);
 
-  // ---------- Depois de sair ----------
   console.log("\nDepois de sair");
   verificar("admin sai (204)", esperarStatus(await navAdmin.pedir("/api/sessao", { method: "DELETE" }), 204));
   verificar(
@@ -223,7 +207,6 @@ executar(async () => {
     esperarRedirecionamento(await navAdmin.pedir("/configuracao/usuarios"), "/entrar"),
   );
 
-  // ---------- Acesso desativado ----------
   console.log("\nAcesso desativado");
   await conferirDesativado(vendedor, admin);
 

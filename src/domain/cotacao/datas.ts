@@ -1,7 +1,3 @@
-/*
- * Datas no formato AAAA-MM-DD. A conta é feita em UTC para não depender do fuso da máquina.
- */
-
 const FORMATO_DATA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const formatoSaoPaulo = new Intl.DateTimeFormat("en-CA", {
@@ -11,7 +7,6 @@ const formatoSaoPaulo = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-/** O dia de hoje (ou de `agora`) em America/Sao_Paulo, em AAAA-MM-DD. */
 export function dataEmSaoPaulo(agora: Date): string {
   const partes = formatoSaoPaulo.formatToParts(agora);
   const parte = (tipo: Intl.DateTimeFormatPartTypes) =>
@@ -38,12 +33,10 @@ function escreverData(utc: Date): string {
   return `${ano}-${mes}-${dia}`;
 }
 
-/** AAAA-MM-DD e o dia existe no calendário. */
 export function dataValida(data: string): boolean {
   return lerData(data) !== null;
 }
 
-/** Soma dias a uma data AAAA-MM-DD. */
 export function somarDias(data: string, dias: number): string {
   const utc = lerData(data);
   if (!utc) throw new RangeError(`Data inválida: ${data}`);

@@ -15,17 +15,12 @@ import MoverPara from "./MoverPara";
 interface CartaoNegociacaoProps {
   negociacao: NegociacaoNoFunil;
   agora: number;
-  /** Hoje em São Paulo (AAAA-MM-DD), para saber se a cotação venceu. */
   hoje: string;
   mostrarVendedor: boolean;
   aoMover: (destino: EtapaFunil) => void;
   movendo: boolean;
 }
 
-/**
- * O cartão inteiro abre a negociação: o link do nome se estica por cima do cartão (after:inset-0).
- * Os botões do rodapé ficam acima dele (relative z-10), então nunca abrem a negociação sem querer.
- */
 export default function CartaoNegociacao({
   negociacao,
   agora,
@@ -94,7 +89,6 @@ export default function CartaoNegociacao({
         {vencida && <Chip size="small" color="warning" variant="outlined" label="Cotação vencida" />}
       </div>
 
-      {/* mt-auto: o rodapé fica no fim, e os cartões da mesma linha alinham. */}
       <div className="relative z-10 mt-auto flex flex-wrap gap-2">
         {passo ? (
           <>

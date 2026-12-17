@@ -12,18 +12,14 @@ import { PERGUNTA_VENDA_SEM_PLANOS } from "../funil";
 import type { EtapaFunil } from "@/features/negociacoes/types";
 import type { MovimentoDeEtapa } from "../hooks/useMovimentoDeEtapa";
 
-/** Tempo que o aviso "Movida para ..." fica na tela. */
 const DURACAO_DO_AVISO_MS = 6000;
 
 interface AvisosDeMovimentoProps {
   movimento: MovimentoDeEtapa;
-  /** Onde o aviso aparece: embaixo (funil) ou no topo (negociação, que tem a barra de gerar embaixo). */
   posicao?: "embaixo" | "topo";
-  /** No funil: "Ver" leva para a etapa de destino. */
   aoVer?: (etapa: EtapaFunil) => void;
 }
 
-/** A confirmação de Venda e o aviso depois de mover, com Desfazer. Um por tela. */
 export default function AvisosDeMovimento({ movimento, posicao = "embaixo", aoVer }: AvisosDeMovimentoProps) {
   const { pendente, aviso } = movimento;
 
@@ -49,7 +45,6 @@ export default function AvisosDeMovimento({ movimento, posicao = "embaixo", aoVe
           if (motivo !== "clickaway") movimento.fecharAviso();
         }}
         anchorOrigin={{ vertical: posicao === "topo" ? "top" : "bottom", horizontal: "center" }}
-        // No celular, fica acima da barra de navegação de baixo (ou abaixo da barra do topo).
         sx={
           posicao === "topo"
             ? { top: { xs: "calc(4rem + 0.5rem)", md: "1.5rem" } }

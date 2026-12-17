@@ -1,4 +1,3 @@
-/* Lê e corrige uma negociação. A de outro vendedor responde 404 (o RLS esconde). */
 import type { NextRequest } from "next/server";
 import type { Negociacao } from "@/features/negociacoes/types";
 import { esquemaCorrecaoNegociacao, esquemaId } from "@/server/esquemas";

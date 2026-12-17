@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { cotar } from "../cotar";
 import type { Catalogo, EntradaCotacao, ResultadoCotacao, ResultadoOk } from "../tipos";
 
-/* Catálogo pequeno inventado, para situações que os dados reais não têm. */
 const catalogo: Catalogo = {
   regionais: [
     { id: "r1", nome: "Regional 1", ufs: ["AA", "BB"] },

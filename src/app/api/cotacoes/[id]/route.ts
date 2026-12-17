@@ -1,4 +1,3 @@
-/* Devolve a cotação como foi gravada, sem recalcular. */
 import type { NextRequest } from "next/server";
 import type { CotacaoGravada } from "@/features/cotacoes/types";
 import { esquemaId } from "@/server/esquemas";

@@ -1,10 +1,3 @@
-/*
- * Prova que o banco está certo (npm run banco:conferir):
- *  a) os 10 casos de conferência com o catálogo lido do banco;
- *  b) os 25 casos da contraprova com o catálogo lido do banco;
- *  c) o acesso de verdade com a chave pública (sem login, vendedor e admin).
- * Não grava cliente, negociação nem cotação.
- */
 import { randomUUID } from "node:crypto";
 import { createClient, type PostgrestSingleResponse } from "@supabase/supabase-js";
 import { cotar } from "@/domain/cotacao/cotar";
@@ -22,7 +15,6 @@ const url = exigir("NEXT_PUBLIC_SUPABASE_URL");
 const chavePublica = exigir("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
 const secreto = criarClienteSecreto({ url, chaveSecreta: exigir("SUPABASE_SECRET_KEY") });
 
-/** Código do Postgres para "permissão negada". */
 const PERMISSAO_NEGADA = "42501";
 
 let aprovadas = 0;
@@ -56,8 +48,6 @@ async function cotarComBanco(entrada: EntradaCotacao): Promise<ResultadoCotacao>
   return cotar(entrada, catalogo);
 }
 
-// ---------- a) casos de conferência ----------
-
 async function conferirCasos(): Promise<void> {
   console.log("\na) Casos de conferência do dados.json, com o catálogo do banco");
   for (const caso of dados.casos_de_conferencia.casos) {
@@ -70,16 +60,12 @@ async function conferirCasos(): Promise<void> {
   }
 }
 
-// ---------- b) contraprova ----------
-
 async function conferirContraprovaNoBanco(): Promise<void> {
   console.log("\nb) Contraprova, com o catálogo do banco");
   for (const caso of casosContraprova) {
     verificar(caso.nome, await conferirContraprova(caso, cotarComBanco));
   }
 }
-
-// ---------- c) acesso ----------
 
 interface RespostaDoBanco {
   error: { code: string; message: string } | null;
@@ -118,7 +104,6 @@ async function conferirAcesso(): Promise<void> {
   console.log("\nc) Acesso com a chave pública");
   const antes = await contarDiaADia();
 
-  // Sem login
   const anonimo = clientePublico();
   for (const tabela of ["regionais", "clientes", "cotacoes"] as const) {
     verificar(`sem login: ler ${tabela} é negado`, negado(await anonimo.from(tabela).select("*").limit(1)));
@@ -131,7 +116,6 @@ async function conferirAcesso(): Promise<void> {
     (await lerUm(secreto.from("adicionais").select("preco_centavos").eq("id", adicional.id).single()))
       .preco_centavos;
 
-  // Vendedor
   const vendedor = await entrar("VENDEDOR");
   try {
     const faixas = await vendedor.cliente.from("faixas").select("id").limit(5);
@@ -151,7 +135,6 @@ async function conferirAcesso(): Promise<void> {
       .select("id");
     const precoDepois = await precoDoAdicional();
     if (precoDepois !== adicional.preco_centavos) {
-      // Desfaz antes de relatar, para não deixar o preço errado no banco.
       await secreto.from("adicionais").update({ preco_centavos: adicional.preco_centavos }).eq("id", adicional.id);
     }
     verificar("vendedor: mudar o preço de um adicional não altera nenhuma linha", [
@@ -184,10 +167,9 @@ async function conferirAcesso(): Promise<void> {
     });
     verificar("vendedor: inserir direto em cotacoes é negado", negado(inserirCotacao));
   } finally {
-    await vendedor.cliente.auth.signOut();
+    await vendedor.cliente.auth.signOut({ scope: "local" });
   }
 
-  // Admin
   const admin = await entrar("ADMIN");
   try {
     const regravar = await admin.cliente
@@ -204,7 +186,7 @@ async function conferirAcesso(): Promise<void> {
           : [`alterou ${regravar.data.length} linha(s)`],
     );
   } finally {
-    await admin.cliente.auth.signOut();
+    await admin.cliente.auth.signOut({ scope: "local" });
   }
 
   const depois = await contarDiaADia();

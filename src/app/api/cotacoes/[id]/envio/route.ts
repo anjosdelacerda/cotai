@@ -1,8 +1,3 @@
-/*
- * Registra que a proposta foi enviada pelo WhatsApp: grava a hora do servidor em
- * negociacoes.proposta_enviada_em. Com a sessão (RLS): cotação de outro vendedor responde 404.
- * Vencida ou fora da tabela não tem proposta para enviar. Não muda a etapa do funil.
- */
 import type { NextRequest } from "next/server";
 import { dataEmSaoPaulo } from "@/domain/cotacao/datas";
 import { formatarData } from "@/features/cotacoes/formatos";

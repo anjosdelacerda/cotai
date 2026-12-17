@@ -7,7 +7,6 @@ interface BlocoFormularioProps {
   children: ReactNode;
 }
 
-/** Um bloco com título dentro do formulário (Cliente, Veículo). */
 export default function BlocoFormulario({ titulo, children }: BlocoFormularioProps) {
   return (
     <Paper component="section" variant="outlined" className="flex flex-col gap-4 p-4 sm:p-6">

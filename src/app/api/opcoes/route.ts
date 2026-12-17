@@ -1,4 +1,3 @@
-/* Opções do formulário: bases (com regionais e estados) e a base de quem está logado. */
 import type { Opcoes } from "@/features/negociacoes/types";
 import { responderJson } from "@/server/http/respostas";
 import { rota } from "@/server/http/rota";

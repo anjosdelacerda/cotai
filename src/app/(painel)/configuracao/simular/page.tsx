@@ -4,7 +4,6 @@ import TelaSimular from "@/features/cotacoes/components/TelaSimular";
 
 export const metadata: Metadata = { title: "Simular cotação" };
 
-/** Só admin: a proteção vem do layout de /configuracao, no servidor. */
 export default function PaginaSimular() {
   return (
     <>

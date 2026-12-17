@@ -1,9 +1,3 @@
-/*
- * Peças comuns dos scripts que conferem o app rodando (acesso:conferir e cotador:conferir):
- * um "navegador" mínimo com cookies em memória e o placar de OK e FALHOU.
- * Nada aqui imprime cookie, token, e-mail ou senha.
- */
-
 export const BASE_URL = (process.env.ACESSO_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 const placar = { aprovadas: 0, reprovadas: 0 };
@@ -19,13 +13,21 @@ export function verificar(descricao: string, problemas: string[]): void {
   for (const p of problemas) console.log(`          - ${p}`);
 }
 
-/** Um "navegador" mínimo: guarda os cookies em memória e não segue redirecionamento sozinho. */
 export class Navegador {
   private readonly cookies = new Map<string, string>();
-  /** Atributos do último Set-Cookie de sessão, para conferir httpOnly e sameSite. */
+  private bloqueado = false;
   atributosDoCookie: string[] = [];
 
+  bloquear(): void {
+    this.bloqueado = true;
+  }
+
+  liberar(): void {
+    this.bloqueado = false;
+  }
+
   async pedir(caminho: string, init: { method?: string; corpo?: unknown } = {}): Promise<Response> {
+    if (this.bloqueado) throw new Error("Interrompido com Ctrl+C.");
     const headers = new Headers({ Accept: "application/json, text/html" });
     if (this.cookies.size > 0) {
       headers.set("Cookie", [...this.cookies].map(([nome, valor]) => `${nome}=${valor}`).join("; "));
@@ -77,7 +79,6 @@ export function esperarStatus(resposta: Response, status: number): string[] {
   return resposta.status === status ? [] : [`status ${resposta.status}, esperado ${status}`];
 }
 
-/** Confere um redirecionamento e para onde ele leva (caminho e, se pedido, o parâmetro volta). */
 export function esperarRedirecionamento(resposta: Response, caminho: string, volta?: string): string[] {
   if (resposta.status < 300 || resposta.status >= 400) {
     return [`status ${resposta.status}, esperado um redirecionamento`];
@@ -111,15 +112,12 @@ export async function entrar(navegador: Navegador, credenciais: Credenciais, vol
   return navegador.pedir("/api/sessao", { method: "POST", corpo: { ...credenciais, volta } });
 }
 
-/** Desativa o vendedor (como admin, pelo RLS), confere e reativa sempre, mesmo se algo falhar. */
-/** Mostra o total e sai com erro se algo falhou. */
 export function encerrar(): void {
   const { aprovadas, reprovadas } = placar;
   console.log(`\nTotal: ${aprovadas} OK, ${reprovadas} FALHOU, de ${aprovadas + reprovadas} verificações.`);
   if (reprovadas > 0) process.exit(1);
 }
 
-/** Confere se o app está no ar antes de começar. */
 export async function exigirAppNoAr(): Promise<void> {
   try {
     await fetch(`${BASE_URL}/entrar`, { redirect: "manual" });

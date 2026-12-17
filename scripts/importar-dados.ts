@@ -1,8 +1,3 @@
-/*
- * Carrega docs/teste/dados.json no Supabase (npm run banco:importar).
- * Pode rodar de novo: upsert pelos ids; marcas de cada lista e faixas de cada tabela são
- * apagadas e regravadas. Para no primeiro erro, dizendo a tabela.
- */
 import type { PostgrestError } from "@supabase/supabase-js";
 import { normalizar } from "@/domain/cotacao/normalizar";
 import { dados } from "@/domain/cotacao/testes/dadosReais";
@@ -41,8 +36,6 @@ async function gravar<T extends keyof Tabelas>(
   chave: string,
 ): Promise<void> {
   for (const lote of emLotes(linhas)) {
-    // As linhas já foram conferidas pelo tipo Linha<T> de quem chama; o supabase-js não consegue
-    // relacionar o tipo com uma tabela genérica T, por isso o "as never" só nesta chamada.
     const { error } = await cliente.from(tabela).upsert(lote as never, { onConflict: chave });
     if (error) falhou(tabela, error);
   }

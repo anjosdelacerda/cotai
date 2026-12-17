@@ -8,12 +8,9 @@ import type { StatusCotacao } from "@/features/negociacoes/types";
 
 export type { ResultadoCotacao };
 
-/** O que o vendedor ajusta na tela. Preço, data e regional nunca vêm daqui. */
 export interface AjustesCotacao {
   plano: string | null;
-  /** Por plano. */
   adicionais: Record<string, string[]>;
-  /** Adesão combinada por plano, em centavos. Plano sem chave = a de tabela. */
   adesoes: Record<string, number>;
   cupom_pct: number | null;
 }
@@ -40,10 +37,8 @@ export interface NomesDoResultado {
   categoria: ItemComNome | null;
 }
 
-/** Resposta da simulação: o resultado do cálculo como veio, mais os nomes para mostrar. */
 export interface RespostaSimulacao {
   resultado: ResultadoCotacao;
-  /** null quando o resultado é erro (não há regional nem tabela). */
   nomes: NomesDoResultado | null;
 }
 
@@ -53,9 +48,6 @@ export interface CotacaoCriada {
 }
 
 export const AJUSTES_INICIAIS: AjustesCotacao = { plano: null, adicionais: {}, adesoes: {}, cupom_pct: null };
-
-// ---------- Retrato (R26) ----------
-// Tipos com "type" e não "interface" para caberem no tipo Json da coluna retrato.
 
 export type ItemComNome = { id: string; nome: string };
 
@@ -71,7 +63,6 @@ export type PlanoNoRetrato = {
   nome: string;
   descricao: string;
   escolhido: boolean;
-  /** Em texto: "Nome — detalhe". */
   servicos: string[];
   adicionais: AdicionalNoRetrato[];
   mensalidade_original_centavos: number;
@@ -128,7 +119,6 @@ export type RetratoForaDaTabela = RetratoComum & {
 
 export type RetratoCotacao = RetratoOk | RetratoForaDaTabela;
 
-/** A cotação como foi gravada. */
 export interface CotacaoGravada {
   id: string;
   numero: number;
@@ -140,36 +130,27 @@ export interface CotacaoGravada {
   motivo: string | null;
   plano_escolhido: string | null;
   retrato: RetratoCotacao;
-  /** Vai no link da proposta. */
   codigo_publico: string;
-  /** Celular de hoje no cadastro do cliente da negociação (para o WhatsApp). null se não deu para ler. */
   celular_do_cliente: string | null;
 }
 
-// ---------- Lista de cotações ----------
-
-/** Plano escolhido, lido do retrato: a mensalidade é a final (com adicionais e cupom), a mesma da cotação. */
 export interface PlanoResumido {
   nome: string;
   mensalidade_final_centavos: number;
 }
 
-/** Uma linha da lista de cotações: só o que a lista mostra, nunca o retrato inteiro. */
 export interface CotacaoNaLista {
   id: string;
   numero: number;
   criada_em: string;
   negociacao_id: string;
   status: StatusCotacao;
-  /** Código do motivo (fora da tabela). */
   motivo: string | null;
   valida_ate: string | null;
   cliente: { nome: string };
   veiculo: { marca: string; modelo: string; ano_modelo: number | null };
   plano: PlanoResumido | null;
-  /** Quem cotou, como ficou no retrato. */
   cotado_por: string | null;
-  /** Vai no link da proposta. */
   codigo_publico: string;
 }
 

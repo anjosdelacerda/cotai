@@ -1,5 +1,5 @@
 {
-  "name": "cotai",
+  "name": "pancore",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,7 +14,8 @@
     "acesso:conferir": "tsx --env-file=.env.local scripts/conferir-acesso.ts",
     "cotador:conferir": "tsx --env-file=.env.local scripts/conferir-cotador.ts",
     "funil:conferir": "tsx --env-file=.env.local scripts/conferir-funil.ts",
-    "proposta:conferir": "tsx --env-file=.env.local scripts/conferir-proposta.ts"
+    "proposta:conferir": "tsx --env-file=.env.local scripts/conferir-proposta.ts",
+    "configuracao:conferir": "tsx --env-file=.env.local scripts/conferir-configuracao.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

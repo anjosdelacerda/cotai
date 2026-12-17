@@ -1,10 +1,3 @@
-/*
- * Tabela FIPE (fipe.parallelum.com.br). A API libera o acesso direto do navegador
- * (access-control-allow-origin: *), então a chamada sai daqui, sem passar pelo nosso servidor,
- * e cada pessoa usa o próprio limite diário (500 consultas por endereço).
- * Instância própria do Axios, sem cookies e sem o interceptor do /api.
- * A FIPE é uma ajuda, nunca uma trava: qualquer falha vira ErroApi "fipe_indisponivel".
- */
 import axios from "axios";
 import type { TipoVeiculo } from "@/domain/cotacao/tipos";
 import { ErroApi } from "./http";
@@ -24,7 +17,6 @@ export interface ValorFipe {
   referenceMonth: string;
 }
 
-/** Ano que a FIPE usa para "zero km". */
 export const ANO_ZERO_KM = 32000;
 
 export const MENSAGEM_FIPE_FORA = "A FIPE não respondeu. Digite os dados do veículo.";

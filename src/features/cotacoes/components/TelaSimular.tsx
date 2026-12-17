@@ -37,7 +37,6 @@ import PainelPlanos, { type AtualizarAjustes } from "./PainelPlanos";
 
 type SimulacaoBase = VeiculoParaCalculo & { data: string };
 
-/** "Sudeste (sudeste)": o nome, e o código entre parênteses para quem confere a tabela. */
 const comCodigo = (item: ItemComNome) => (item.nome === item.id ? item.nome : `${item.nome} (${item.id})`);
 
 function Conferencia({ resposta }: { resposta: RespostaSimulacao }) {

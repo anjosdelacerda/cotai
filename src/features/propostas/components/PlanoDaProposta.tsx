@@ -9,14 +9,9 @@ const SERVICOS_VISIVEIS = 6;
 
 interface PlanoDaPropostaProps {
   plano: PlanoNaProposta;
-  /** Para ligar o título ao cartão (aria-labelledby). */
   indice: number;
 }
 
-/*
- * Este arquivo é do servidor: nada de ícone do MUI passado como prop (deu erro de hidratação).
- * O check é um svg simples e a etiqueta "Escolhido" é um span.
- */
 function Check() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-px size-5 shrink-0 fill-current text-primary">
@@ -40,7 +35,6 @@ function ListaDeServicos({ servicos }: { servicos: string[] }) {
   );
 }
 
-/** Um plano do retrato, só para ler. "Ver mais" é details/summary nativo: funciona sem JavaScript. */
 export default function PlanoDaProposta({ plano, indice }: PlanoDaPropostaProps) {
   const idTitulo = `plano-${indice}`;
   const visiveis = plano.servicos.slice(0, SERVICOS_VISIVEIS);

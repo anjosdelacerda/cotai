@@ -11,7 +11,6 @@ interface ListaCotacoesProps {
   cotacoes: CotacaoDaNegociacao[];
 }
 
-/** As cotações já geradas nesta negociação, da mais nova para a mais antiga. */
 export default function ListaCotacoes({ cotacoes }: ListaCotacoesProps) {
   return (
     <section aria-labelledby="titulo-cotacoes" className="flex flex-col gap-3">

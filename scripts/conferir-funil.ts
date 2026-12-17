@@ -1,9 +1,3 @@
-/*
- * Prova o funil, a lista de cotações e o Início com o app rodando (npm run funil:conferir).
- * Endereço: ACESSO_URL (padrão http://localhost:3000). Usuários: variáveis TESTE_.
- * Cria negociações de teste (nunca cotação) e, no fim, apaga só os ids que criou nesta rodada,
- * com a chave secreta, mesmo se algo falhar. Não imprime e-mail, senha, cookie, token nem chave.
- */
 import { randomUUID } from "node:crypto";
 import { planoEscolhidoNoRetrato } from "@/features/cotacoes/resumo";
 import type { CotacaoNaLista } from "@/features/cotacoes/types";
@@ -34,7 +28,6 @@ import {
   type Credenciais,
 } from "./apoio/navegador";
 
-/** O que esta rodada criou. A limpeza apaga só estes ids, nunca por nome. */
 const criados = { negociacoes: new Set<string>(), clientes: new Set<string>() };
 
 async function json<T>(resposta: Response, status: number, onde: string): Promise<T> {
@@ -45,14 +38,12 @@ async function json<T>(resposta: Response, status: number, onde: string): Promis
   return (await resposta.json()) as T;
 }
 
-/** Cria uma negociação de teste pela API e anota o id dela e o do cliente. */
 async function criarNegociacao(nav: Navegador, secreto: ClienteSupabase, quem: string): Promise<string> {
   const opcoes = await json<Opcoes>(await nav.pedir("/api/opcoes"), 200, "opções");
   const base = opcoes.bases.find((b) => b.id === opcoes.base_do_usuario);
   const uf = base?.regionais[0]?.ufs[0] ?? null;
   const dados: DadosNegociacao = {
     base: opcoes.base_do_usuario,
-    // Nome único por rodada: o cliente é sempre novo, nunca um que já existia.
     cliente: { nome: `Teste do funil (${quem}) ${randomUUID().slice(0, 8)}`, celular: "11988887777", email: null },
     veiculo: {
       tipo: "carro",
@@ -86,8 +77,6 @@ async function lerEtapaNoBanco(secreto: ClienteSupabase, id: string): Promise<{ 
 const mover = (nav: Navegador, id: string, etapa: string) =>
   nav.pedir(`/api/negociacoes/${id}/etapa`, { method: "PATCH", corpo: { etapa } });
 
-// ---------- 1. Pelas 5 etapas e de volta ----------
-
 async function conferirEtapas(vendedor: Navegador, secreto: ClienteSupabase, id: string): Promise<void> {
   console.log("\n1. Pelas 5 etapas e de volta (vendedor)");
   let anterior = await lerEtapaNoBanco(secreto, id);
@@ -111,8 +100,6 @@ async function conferirEtapas(vendedor: Navegador, secreto: ClienteSupabase, id:
     verificar(`para ${ROTULO_DA_ETAPA[etapa]}: muda e etapa_mudou_em anda`, problemas);
   }
 }
-
-// ---------- 2. Entradas recusadas ----------
 
 async function conferirRecusas(vendedor: Navegador, secreto: ClienteSupabase, id: string): Promise<void> {
   console.log("\n2. Entradas recusadas");
@@ -146,12 +133,9 @@ async function conferirRecusas(vendedor: Navegador, secreto: ClienteSupabase, id
   }
 }
 
-// ---------- 3. Listas e números batem com o banco ----------
-
 interface Pessoa {
   nome: string;
   nav: Navegador;
-  /** null = admin, vê todas. */
   vendedorId: string | null;
 }
 
@@ -173,7 +157,6 @@ function consultaDeContagem(secreto: ClienteSupabase) {
 async function conferirNumeros(pessoa: Pessoa, secreto: ClienteSupabase): Promise<void> {
   const { nome, nav, vendedorId } = pessoa;
 
-  // Funil: total e cada etapa.
   const lista = await json<NegociacaoNoFunil[]>(await nav.pedir("/api/negociacoes"), 200, "listar negociações");
   const totalNoBanco = await contarNoBanco(secreto, vendedorId, (c) => c);
   verificar(`${nome}: o funil tem o total do banco (${totalNoBanco})`, lista.length === totalNoBanco ? [] : [`a API trouxe ${lista.length}`]);
@@ -189,7 +172,6 @@ async function conferirNumeros(pessoa: Pessoa, secreto: ClienteSupabase): Promis
     verificar(`${nome}: só negociações dele`, deOutro.length === 0 ? [] : [`${deOutro.length} de outro vendedor`]);
   }
 
-  // Cotações: total, cada situação e a mensalidade final do plano escolhido.
   const cotacoes = await json<CotacaoNaLista[]>(await nav.pedir("/api/cotacoes"), 200, "listar cotações");
   const doBanco = await buscarTodas("cotacoes", (de, ate) => {
     const consulta = secreto
@@ -223,7 +205,6 @@ async function conferirNumeros(pessoa: Pessoa, secreto: ClienteSupabase): Promis
     cotacoes.some((c) => "retrato" in c) || lista.some((n) => "retrato" in n) ? ["veio retrato"] : [],
   );
 
-  // Início: contado no banco, com hoje e mês de São Paulo.
   const inicio = await json<ResumoInicio>(await nav.pedir("/api/inicio"), 200, "início");
   const { hoje, mes } = periodosEmSaoPaulo(new Date());
   const esperado = {
@@ -254,8 +235,6 @@ async function conferirNumeros(pessoa: Pessoa, secreto: ClienteSupabase): Promis
   ]);
 }
 
-// ---------- 4. Quem vê o quê ----------
-
 async function conferirAcesso(
   vendedor: Navegador,
   admin: Navegador,
@@ -283,8 +262,6 @@ async function conferirAcesso(
   verificar("e ela continua na mesma etapa", depois.etapa === antes.etapa ? [] : [`foi para ${depois.etapa}`]);
   verificar("id que não existe: 404", await esperarErroJson(await mover(vendedor, randomUUID(), "venda"), 404, "nao_encontrado"));
 }
-
-// ---------- Limpeza ----------
 
 async function limpar(secreto: ClienteSupabase): Promise<void> {
   console.log("\n5. Limpeza");
@@ -339,7 +316,6 @@ executar(async () => {
     await conferirRecusas(vendedor, secreto, id);
 
     console.log("\n3. Listas e números batem com uma contagem direta no banco");
-    // Deixa a de teste em Venda, para "vendas de hoje" ter pelo menos uma.
     verificar("move a de teste para Venda", esperarStatus(await mover(vendedor, id, "venda"), 200));
     await conferirNumeros({ nome: "vendedor", nav: vendedor, vendedorId: eu.id }, secreto);
     await conferirNumeros({ nome: "admin", nav: admin, vendedorId: null }, secreto);

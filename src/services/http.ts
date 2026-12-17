@@ -1,7 +1,3 @@
-/*
- * Axios único do navegador. Fala só com as rotas /api do próprio site.
- * Toda falha vira ErroApi { codigo, mensagem }, inclusive queda de rede.
- */
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
 export interface CorpoDeErro {
@@ -11,7 +7,6 @@ export interface CorpoDeErro {
 
 export class ErroApi extends Error implements CorpoDeErro {
   readonly codigo: string;
-  /** null quando nem chegou resposta (rede). */
   readonly status: number | null;
 
   constructor(status: number | null, { codigo, mensagem }: CorpoDeErro) {
@@ -27,7 +22,6 @@ export class ErroApi extends Error implements CorpoDeErro {
 }
 
 interface ConfiguracaoComOpcoes extends InternalAxiosRequestConfig {
-  /** Quando true, um 401 não leva para /entrar (a própria tela trata). */
   semRedirecionarEm401?: boolean;
 }
 
@@ -56,7 +50,6 @@ function ehCorpoDeErro(valor: unknown): valor is CorpoDeErro {
 function irParaEntrar(): void {
   if (typeof window === "undefined" || window.location.pathname === "/entrar") return;
   const volta = window.location.pathname + window.location.search;
-  // Recarrega do zero (sem estado do painel) e não deixa a página sem sessão no histórico.
   window.location.replace(`/entrar?volta=${encodeURIComponent(volta)}`);
 }
 

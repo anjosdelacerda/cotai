@@ -1,7 +1,3 @@
-/*
- * Estado e conferência do formulário de cliente e veículo. Funções puras.
- * O servidor confere de novo (Zod); aqui é para o erro aparecer ao lado do campo, sem esperar.
- */
 import { formatarReais } from "@/domain/cotacao/dinheiro";
 import type { TipoVeiculo } from "@/domain/cotacao/tipos";
 import {
@@ -17,19 +13,15 @@ import type { BaseComRegionais, DadosCliente, DadosVeiculo } from "./types";
 
 export interface EstadoCliente {
   nome: string;
-  /** Com máscara. */
   celular: string;
   email: string;
 }
 
-/** Códigos da FIPE do que foi escolhido na lista. null = digitado à mão. */
 export interface EscolhaFipe {
   marca: string | null;
   modelo: string | null;
   ano: string | null;
-  /** O valor veio da FIPE (trocar a marca limpa). */
   valor: boolean;
-  /** "Zero km Flex", "2022 Flex": o que a FIPE mostrou para o ano. */
   rotuloDoAno: string | null;
 }
 
@@ -73,7 +65,6 @@ export type CampoDoFormulario =
   | "placa"
   | "data";
 
-/** Ordem da tela: o foco vai para o primeiro com erro. */
 export const ORDEM_DOS_CAMPOS: CampoDoFormulario[] = [
   "nome",
   "celular",
@@ -97,10 +88,6 @@ export function primeiroComErro(erros: ErrosDoFormulario): CampoDoFormulario | n
   return ORDEM_DOS_CAMPOS.find((campo) => erros[campo] !== undefined) ?? null;
 }
 
-/**
- * Erros que continuam na tela: só os que apareceram ao tentar enviar e ainda valem com os valores de agora.
- * Assim o erro some assim que o campo fica certo, sem acusar campo que a pessoa ainda está preenchendo.
- */
 export function errosQueContinuam(mostrados: ErrosDoFormulario, atuais: ErrosDoFormulario): ErrosDoFormulario {
   const continuam: ErrosDoFormulario = {};
   for (const campo of ORDEM_DOS_CAMPOS) {
@@ -112,12 +99,10 @@ export function errosQueContinuam(mostrados: ErrosDoFormulario, atuais: ErrosDoF
 
 export const AVISO_SEM_ANO = "Sem o ano, não dá para confirmar se este veículo é aceito.";
 
-/** Estados que a base atende, pelas regionais dela. */
 export function ufsDaBase(base: BaseComRegionais | undefined): string[] {
   return base ? [...new Set(base.regionais.flatMap((r) => r.ufs))].sort() : [];
 }
 
-/** R2: sem estado, só se a base atende uma única regional. */
 export function estadoObrigatorio(base: BaseComRegionais | undefined): boolean {
   return (base?.regionais.length ?? 0) !== 1;
 }

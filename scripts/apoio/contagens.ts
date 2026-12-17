@@ -1,4 +1,3 @@
-/* Quantidade de linhas por tabela: o que o dados.json manda ter e o que o banco tem. */
 import type { Catalogo } from "@/domain/cotacao/tipos";
 import type { ClienteSupabase } from "@/server/supabase/criarClienteSecreto";
 import type { Database } from "@/types/database.types";
@@ -58,7 +57,6 @@ export function contarNoJson(dados: Catalogo): Record<TabelaContada, number> {
   };
 }
 
-/** Contagem exata (head: true não traz linhas, então não esbarra no limite de 1.000). */
 export async function contarLinhas(cliente: ClienteSupabase, tabela: NomeTabela): Promise<number> {
   const { count, error } = await cliente
     .from(tabela)

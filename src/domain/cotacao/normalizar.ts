@@ -1,7 +1,3 @@
-/**
- * R7: tira acento, passa para maiúscula e apaga tudo que não for letra ou número.
- * "VW - VolksWagen" → "VWVOLKSWAGEN"; "Toro Freedom 2.0 16V" → "TOROFREEDOM2016V".
- */
 export function normalizar(texto: string): string {
   return texto
     .normalize("NFD")

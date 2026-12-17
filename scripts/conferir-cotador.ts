@@ -1,9 +1,3 @@
-/*
- * Prova o cotador com o app rodando (npm run cotador:conferir).
- * Endereço: ACESSO_URL (padrão http://localhost:3000). Usuários: variáveis TESTE_.
- * Grava 1 negociação e 2 cotações de teste por execução (cotação gravada não pode ser apagada).
- * Não imprime e-mail, senha, cookie nem token.
- */
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { cotar } from "@/domain/cotacao/cotar";
@@ -33,7 +27,6 @@ import {
 const NOME_DO_CLIENTE = "Cliente de Teste (conferência)";
 const CELULAR_DO_CLIENTE = "11999990000";
 
-/** Ida e volta pelo JSON: tira os campos undefined, como a API faz. */
 const comoJson = <T>(valor: T): T => JSON.parse(JSON.stringify(valor)) as T;
 
 async function json<T>(resposta: Response, status: number, onde: string): Promise<T> {
@@ -44,10 +37,7 @@ async function json<T>(resposta: Response, status: number, onde: string): Promis
   return (await resposta.json()) as T;
 }
 
-// ---------- 1. Simulação (admin): casos de conferência e contraprova ----------
-
 async function conferirSimulacao(admin: Navegador): Promise<void> {
-  // A simulação devolve { resultado, nomes }: aqui se confere o resultado do cálculo.
   const simular = async (entrada: EntradaCotacao): Promise<ResultadoCotacao> =>
     (
       await json<RespostaSimulacao>(
@@ -80,8 +70,6 @@ async function conferirSimulacao(admin: Navegador): Promise<void> {
     }
   }
 }
-
-// ---------- 2. Vendedor: o que o navegador não pode decidir ----------
 
 const PEDIDO_CLIO: PedidoCalculo = {
   base: "ligados-internos",
@@ -148,8 +136,6 @@ async function conferirLimitesDoVendedor(vendedor: Navegador): Promise<Resultado
   return limpo;
 }
 
-// ---------- 3. Fluxo completo ----------
-
 interface Gerada {
   id: string;
   numero: number;
@@ -199,7 +185,6 @@ async function conferirFluxo(vendedor: Navegador, admin: Navegador, calculo: Res
     esperarStatus(await admin.pedir(`/api/negociacoes/${negociacaoId}`), 200),
   );
 
-  // Erro do domínio não grava nada.
   verificar(
     "plano que não existe: 422 com a mensagem do domínio e nada gravado",
     [
@@ -214,7 +199,6 @@ async function conferirFluxo(vendedor: Navegador, admin: Navegador, calculo: Res
     ],
   );
 
-  // Cotação 1: adicional, cupom e adesão zero. Preço mandado junto é ignorado.
   const ajustes = {
     plano: PEDIDO_CLIO.plano,
     adicionais: PEDIDO_CLIO.adicionais,
@@ -284,7 +268,6 @@ async function conferirFluxo(vendedor: Navegador, admin: Navegador, calculo: Res
     ...(depois.cotacoes.some((c) => c.id === primeira.id) ? [] : ["a cotação não aparece na lista"]),
   ]);
 
-  // Cotação 2: corrige o valor para acima do teto e gera fora da tabela.
   const corrigida = await vendedor.pedir(`/api/negociacoes/${negociacaoId}`, {
     method: "PATCH",
     corpo: { veiculo: { ...negociacao.veiculo, valor_fipe_centavos: 15000001 } },
@@ -324,8 +307,6 @@ async function conferirFluxo(vendedor: Navegador, admin: Navegador, calculo: Res
   return primeira.id;
 }
 
-// ---------- 4. A cotação gerada não muda ----------
-
 async function conferirImutavel(vendedor: Navegador, credenciais: Credenciais, cotacaoId: string): Promise<void> {
   console.log("\n4. A cotação gerada não muda");
   const antes = await json<CotacaoGravada>(await vendedor.pedir(`/api/cotacoes/${cotacaoId}`), 200, "ler");
@@ -335,7 +316,6 @@ async function conferirImutavel(vendedor: Navegador, credenciais: Credenciais, c
     verificar(`a API não tem ${metodo} para cotação (405)`, esperarStatus(resposta, 405));
   }
 
-  // Direto no Supabase, com a chave pública e logado como vendedor: o banco não deixa.
   const banco = createClient<Database>(
     exigir("NEXT_PUBLIC_SUPABASE_URL"),
     exigir("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
@@ -369,7 +349,7 @@ async function conferirImutavel(vendedor: Navegador, credenciais: Credenciais, c
       apagar.error || (apagar.data?.length ?? 0) === 0 ? [] : [`apagou ${apagar.data?.length} linha(s)`],
     );
   } finally {
-    await banco.auth.signOut();
+    await banco.auth.signOut({ scope: "local" });
   }
 
   const depois = await json<CotacaoGravada>(await vendedor.pedir(`/api/cotacoes/${cotacaoId}`), 200, "ler");
