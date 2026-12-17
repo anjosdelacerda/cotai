@@ -3,6 +3,7 @@
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
+import Separado from "@/components/Separado";
 import { useSair } from "@/features/auth/hooks/useSair";
 import { ROTULO_DO_PAPEL, type UsuarioSessao } from "@/features/auth/types";
 
@@ -22,17 +23,7 @@ export default function CartaoUsuario({ usuario }: CartaoUsuarioProps) {
           {usuario.nome}
         </Typography>
         <Typography variant="caption" color="text.secondary" component="p">
-          {ROTULO_DO_PAPEL[usuario.papel]}
-          {usuario.base.nome && (
-            <>
-              {/* Separador com margem própria: o espaço comum fica estreito demais nessa fonte. */}
-              <span aria-hidden="true" className="mx-1.5">
-                ·
-              </span>
-              <span className="sr-only"> , </span>
-              {usuario.base.nome}
-            </>
-          )}
+          <Separado partes={[ROTULO_DO_PAPEL[usuario.papel], usuario.base.nome]} />
         </Typography>
       </div>
       <Button
