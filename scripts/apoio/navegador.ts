@@ -15,9 +15,19 @@ export function verificar(descricao: string, problemas: string[]): void {
 
 export class Navegador {
   private readonly cookies = new Map<string, string>();
+  private bloqueado = false;
   atributosDoCookie: string[] = [];
 
+  bloquear(): void {
+    this.bloqueado = true;
+  }
+
+  liberar(): void {
+    this.bloqueado = false;
+  }
+
   async pedir(caminho: string, init: { method?: string; corpo?: unknown } = {}): Promise<Response> {
+    if (this.bloqueado) throw new Error("Interrompido com Ctrl+C.");
     const headers = new Headers({ Accept: "application/json, text/html" });
     if (this.cookies.size > 0) {
       headers.set("Cookie", [...this.cookies].map(([nome, valor]) => `${nome}=${valor}`).join("; "));

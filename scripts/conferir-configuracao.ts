@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { rmSync } from "node:fs";
 import type { ResultadoCotacao } from "@/domain/cotacao/tipos";
 import type { UsuarioSessao } from "@/features/auth/types";
 import { idDoNome } from "@/features/configuracao/regras";
@@ -20,6 +19,19 @@ import {
   verificar,
   type Credenciais,
 } from "./apoio/navegador";
+import {
+  acharAlvos,
+  conferirComposicao,
+  conferirFaixa,
+  conferirPlanoEmUso,
+  conferirPlanoTemporario,
+  conferirTabela,
+  esperarJson as json,
+  pedidoDoCaso,
+  rotasDosPrecos,
+  type AlvosDosPrecos,
+} from "./apoio/planosETabelas";
+import { devolverRetrato, diferencasDoRetrato, guardarNoDisco, lerRetrato, type RetratoDosPrecos } from "./apoio/retratoDosPrecos";
 
 type Recurso = "regionais" | "bases" | "servicos" | "adicionais";
 
@@ -41,6 +53,8 @@ interface PerfilOriginal {
 interface Originais {
   adicional: { id: string; preco_centavos: number; linhas: LinhaDePreco[] } | null;
   vendedor: PerfilOriginal | null;
+  precos: RetratoDosPrecos | null;
+  arquivo: string | null;
 }
 
 const criados: Record<Recurso, Set<string>> = {
@@ -49,18 +63,11 @@ const criados: Record<Recurso, Set<string>> = {
   servicos: new Set(),
   adicionais: new Set(),
 };
-const originais: Originais = { adicional: null, vendedor: null };
+const originais: Originais = { adicional: null, vendedor: null, precos: null, arquivo: null };
+const planosCriados = new Set<string>();
 const rodada = randomUUID().slice(0, 6);
 const ADICIONAL_DO_P07 = "vidros_75";
 const AUMENTO_CENTAVOS = 1000;
-
-async function json<T>(resposta: Response, status: number, onde: string): Promise<T> {
-  if (resposta.status !== status) {
-    const corpo = await lerJson(resposta);
-    throw new Error(`${onde}: status ${resposta.status} (${String(campo(corpo, "mensagem") ?? "")})`);
-  }
-  return (await resposta.json()) as T;
-}
 
 const caminho = (recurso: string, id?: string) =>
   id === undefined ? `/api/configuracao/${recurso}` : `/api/configuracao/${recurso}/${encodeURIComponent(id)}`;
@@ -220,16 +227,6 @@ async function conferirEmUso(admin: Navegador, secreto: ClienteSupabase) {
   }
 }
 
-function pedidoDoP07(): Record<string, unknown> {
-  const dados = JSON.parse(readFileSync(resolve(process.cwd(), "docs/teste/dados.json"), "utf8")) as {
-    casos_de_conferencia: { casos: { id: string; entrada: Record<string, unknown> }[] };
-  };
-  const caso = dados.casos_de_conferencia.casos.find((c) => c.id === "P07");
-  if (!caso) throw new Error("Caso P07 não encontrado em dados.json.");
-  const entrada = Object.fromEntries(Object.entries(caso.entrada).filter(([chave]) => chave !== "data"));
-  return { adesoes: {}, cupom_pct: null, ...entrada };
-}
-
 async function mensalidadeDoEscolhido(nav: Navegador, pedido: Record<string, unknown>): Promise<number> {
   const resultado = await json<ResultadoCotacao>(
     await nav.pedir("/api/cotacoes/calcular", { method: "POST", corpo: pedido }),
@@ -244,7 +241,7 @@ async function mensalidadeDoEscolhido(nav: Navegador, pedido: Record<string, unk
 
 async function conferirPrecoNoCalculo(admin: Navegador, secreto: ClienteSupabase, regionalDoP07: string) {
   console.log("\n5. Mudar o preço do adicional muda o cálculo");
-  const pedido = pedidoDoP07();
+  const pedido = pedidoDoCaso("P07");
   const antes = await mensalidadeDoEscolhido(admin, pedido);
   const lista = await listar<Adicional>(admin, "adicionais");
   const adicional = lista.find((a) => a.id === ADICIONAL_DO_P07);
@@ -307,8 +304,12 @@ async function conferirUsuarios(admin: Navegador, secreto: ClienteSupabase, eu: 
   verificar("e o perfil do admin não mudou", JSON.stringify(meuDepois) === JSON.stringify(meu) ? [] : ["mudou"]);
 }
 
-async function conferirAcesso(vendedor: Navegador, ids: { regional: string; base: string; servico: string; adicional: string; usuario: string }) {
-  console.log("\n7. Vendedor recebe 403 e sem login 401, em todas as rotas");
+async function conferirAcesso(
+  vendedor: Navegador,
+  ids: { regional: string; base: string; servico: string; adicional: string; usuario: string },
+  alvos: AlvosDosPrecos,
+) {
+  console.log("\n12. Vendedor recebe 403 e sem login 401, em todas as rotas");
   const anonimo = new Navegador();
   const corpoQualquer = { nome: `Não pode ${rodada}` };
   const pedidos: [string, string, unknown][] = [];
@@ -322,6 +323,7 @@ async function conferirAcesso(vendedor: Navegador, ids: { regional: string; base
     pedidos.push(["PATCH", caminho(recurso, id), corpoQualquer], ["DELETE", caminho(recurso, id), undefined]);
   }
   pedidos.push(["GET", caminho("usuarios"), undefined], ["PATCH", caminho("usuarios", ids.usuario), corpoQualquer]);
+  for (const [metodo, rota] of rotasDosPrecos(alvos)) pedidos.push([metodo, rota, metodo === "GET" || metodo === "DELETE" ? undefined : corpoQualquer]);
 
   for (const [metodo, rota, corpo] of pedidos) {
     const doVendedor = await vendedor.pedir(rota, { method: metodo, corpo });
@@ -349,8 +351,59 @@ async function devolverPrecos(secreto: ClienteSupabase): Promise<void> {
   }
 }
 
-async function limpar(secreto: ClienteSupabase): Promise<void> {
-  console.log("\n8. Limpeza e conferência dos valores originais");
+async function devolverPrecosDaLiga(secreto: ClienteSupabase, alvos: AlvosDosPrecos | null): Promise<string[]> {
+  const original = originais.precos;
+  if (!original || !alvos) return [];
+  const sobras: string[] = [];
+  if (planosCriados.size > 0) {
+    const { error } = await secreto.from("planos").delete().in("id", [...planosCriados]);
+    if (error) sobras.push(`planos temporários: ${error.message}`);
+    else planosCriados.clear();
+  }
+  verificar("apagou os planos temporários que sobraram, pelos ids", sobras);
+  let diferencas: string[];
+  try {
+    await devolverRetrato(secreto, original);
+    diferencas = diferencasDoRetrato(original, await lerRetrato(secreto, alvos));
+  } catch (erro) {
+    diferencas = [`não consegui devolver: ${erro instanceof Error ? erro.message : String(erro)}`];
+  }
+  verificar("faixa, mensalidades, tabela e composições iguais às originais", diferencas);
+  return diferencas;
+}
+
+async function devolverAdicional(secreto: ClienteSupabase): Promise<string[]> {
+  const original = originais.adicional;
+  if (!original) return [];
+  let problemas: string[];
+  try {
+    await devolverPrecos(secreto);
+    const agora = await precosDoAdicional(secreto, original.id);
+    const igual = JSON.stringify(agora) === JSON.stringify({ preco_centavos: original.preco_centavos, linhas: original.linhas });
+    problemas = igual ? [] : [`preço de ${original.id}`];
+  } catch (erro) {
+    problemas = [`preço de ${original.id}: ${erro instanceof Error ? erro.message : String(erro)}`];
+  }
+  verificar(`preço de ${original.id} no cadastro e nas ${original.linhas.length} linhas de plano igual ao original`, problemas);
+  return problemas;
+}
+
+function cuidarDaCopia(diferencas: string[]): void {
+  const arquivo = originais.arquivo;
+  if (!arquivo) return;
+  if (diferencas.length === 0) {
+    rmSync(arquivo, { force: true });
+    console.log("  Tudo voltou ao original. Apaguei a cópia dos preços na pasta temporária.");
+    return;
+  }
+  console.log("\n  ATENÇÃO: os preços da Liga não voltaram por completo.");
+  console.log(`  Os valores originais estão em ${arquivo}`);
+  console.log(`  Ficou diferente: ${diferencas.join("; ")}`);
+}
+
+async function limpar(secreto: ClienteSupabase, alvos: AlvosDosPrecos | null): Promise<void> {
+  console.log("\n13. Limpeza e conferência dos valores originais");
+  const diferencas = await devolverPrecosDaLiga(secreto, alvos);
   const problemas: string[] = [];
   for (const recurso of ["adicionais", "servicos", "bases", "regionais"] as const) {
     const ids = [...criados[recurso]];
@@ -360,19 +413,8 @@ async function limpar(secreto: ClienteSupabase): Promise<void> {
   }
   verificar("apagou os itens temporários que sobraram, pelos ids", problemas);
 
-  if (originais.adicional) {
-    const original = originais.adicional;
-    try {
-      await devolverPrecos(secreto);
-      const agora = await precosDoAdicional(secreto, original.id);
-      verificar(
-        `preço de ${original.id} no cadastro e nas ${original.linhas.length} linhas de plano igual ao original`,
-        JSON.stringify(agora) === JSON.stringify({ preco_centavos: original.preco_centavos, linhas: original.linhas }) ? [] : ["diferente"],
-      );
-    } catch (erro) {
-      verificar("devolver os preços", [erro instanceof Error ? erro.message : String(erro)]);
-    }
-  }
+  diferencas.push(...(await devolverAdicional(secreto)));
+  cuidarDaCopia(diferencas);
 
   if (originais.vendedor) {
     const { id, ...dados } = originais.vendedor;
@@ -391,20 +433,38 @@ executar(async () => {
   const secreto = criarClienteSecreto({ url: exigir("NEXT_PUBLIC_SUPABASE_URL"), chaveSecreta: exigir("SUPABASE_SECRET_KEY") });
 
   await exigirAppNoAr();
-  console.log("Conferência da configuração (regionais, bases, serviços, adicionais e usuários)");
-  console.log("Cria itens temporários, devolve preços e dados do vendedor e apaga tudo no fim, mesmo se falhar.");
+  console.log("Conferência da configuração (regionais, bases, serviços, adicionais, usuários, planos e tabelas de preços)");
+  console.log("Cria itens temporários, devolve preços e dados do vendedor e apaga tudo no fim, mesmo se falhar ou com Ctrl+C.");
 
   const admin = new Navegador();
   const vendedor = new Navegador();
   if ((await entrar(admin, credAdmin)).status !== 200) throw new Error("Não consegui entrar como admin.");
   if ((await entrar(vendedor, credVendedor)).status !== 200) throw new Error("Não consegui entrar como vendedor.");
 
+  let alvos: AlvosDosPrecos | null = null;
+  let interrompido = false;
+  process.on("SIGINT", () => {
+    if (interrompido) {
+      console.log("\n  Já estou devolvendo os valores originais. Espere terminar.");
+      return;
+    }
+    interrompido = true;
+    console.log("\n\nInterrompido. Paro no passo atual e devolvo os valores originais antes de sair...");
+    admin.bloquear();
+    vendedor.bloquear();
+  });
+
   try {
     const eu = await json<UsuarioSessao>(await admin.pedir("/api/sessao"), 200, "sessão do admin");
     const idVendedor = (await json<UsuarioSessao>(await vendedor.pedir("/api/sessao"), 200, "sessão do vendedor")).id;
     originais.vendedor = await perfilNoBanco(secreto, idVendedor);
     originais.adicional = { id: ADICIONAL_DO_P07, ...(await precosDoAdicional(secreto, ADICIONAL_DO_P07)) };
-    console.log(`  Guardados antes de qualquer mudança: o vendedor de teste e ${originais.adicional.linhas.length} linhas de preço de ${ADICIONAL_DO_P07}.`);
+    alvos = await acharAlvos(admin, secreto);
+    originais.precos = await lerRetrato(secreto, alvos);
+    originais.arquivo = guardarNoDisco({ adicional: originais.adicional, precos: originais.precos });
+    console.log(`  Guardados antes de qualquer mudança: o vendedor de teste, ${originais.adicional.linhas.length} linhas de preço de ${ADICIONAL_DO_P07},`);
+    console.log(`  a faixa ${alvos.faixaId} com ${originais.precos.mensalidades.length} mensalidades, a tabela ${alvos.tabelaId} e ${originais.precos.composicoes.length} composições de ${alvos.planoDoP07}.`);
+    console.log(`  Cópia dos preços originais, fora do repositório: ${originais.arquivo}`);
     const { data: ocupados, error } = await secreto.from("regional_ufs").select("uf, regional_id").order("uf");
     if (error) throw new Error(`ler regional_ufs: ${error.message}`);
     const livre = Object.keys(NOMES_DOS_ESTADOS).find((uf) => !ocupados.some((o) => o.uf === uf)) ?? null;
@@ -418,20 +478,28 @@ executar(async () => {
     await conferirCadastros(admin, secreto, livre, regionais[0].id, adicionais[0].id);
     await conferirEstadoRepetido(admin, secreto, ocupados[0]);
     await conferirEmUso(admin, secreto);
-    const ufDoP07 = String(pedidoDoP07().uf);
+    const ufDoP07 = String(pedidoDoCaso("P07").uf);
     const regionalDoP07 = ocupados.find((o) => o.uf === ufDoP07)?.regional_id;
     if (!regionalDoP07) throw new Error(`${ufDoP07} sem regional`);
     await conferirPrecoNoCalculo(admin, secreto, regionalDoP07);
     await conferirUsuarios(admin, secreto, eu);
+    const contexto = { admin, secreto, rodada, alvos, retrato: originais.precos, planosCriados };
+    await conferirFaixa(contexto);
+    await conferirTabela(contexto);
+    await conferirComposicao(contexto);
+    await conferirPlanoTemporario(contexto);
+    await conferirPlanoEmUso(contexto);
     await conferirAcesso(vendedor, {
       regional: regionais[0].id,
       base: bases[0].id,
       servico: servicos[0].id,
       adicional: adicionais[0].id,
       usuario: eu.id,
-    });
+    }, alvos);
   } finally {
-    await limpar(secreto);
+    await limpar(secreto, alvos);
+    admin.liberar();
+    vendedor.liberar();
     await admin.pedir("/api/sessao", { method: "DELETE" });
     await vendedor.pedir("/api/sessao", { method: "DELETE" });
   }
