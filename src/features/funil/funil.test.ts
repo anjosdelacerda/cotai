@@ -3,6 +3,10 @@ import { formatarReais } from "@/domain/cotacao/dinheiro";
 import {
   agruparPorEtapa,
   cotacaoVencida,
+  ehEtapa,
+  etapaPadrao,
+  outraEtapaComResultado,
+  proximoPasso,
   filtrarNegociacoes,
   moverNaLista,
   pedeConfirmacao,
@@ -94,7 +98,7 @@ describe("cartão", () => {
 
   it("mensalidade: sem cotação, fora da tabela, sem plano e com plano", () => {
     const base = { id: "c", numero: 1, criada_em: "2026-12-17T12:00:00Z", valida_ate: "2026-12-24" };
-    expect(textoDaMensalidade(negociacao("a"))).toBe("Sem cotação");
+    expect(textoDaMensalidade(negociacao("a"))).toBe("Sem cotação ainda");
     expect(
       textoDaMensalidade(negociacao("a", { ultima_cotacao: { ...base, status: "fora_da_tabela", valida_ate: null, plano: null } })),
     ).toBe("Fora da tabela");
@@ -123,5 +127,33 @@ describe("cartão", () => {
     expect(pedeConfirmacao("venda", false)).toBe(true);
     expect(pedeConfirmacao("venda", true)).toBe(false);
     expect(pedeConfirmacao("perdida", false)).toBe(false);
+  });
+});
+
+describe("uma etapa por vez", () => {
+  it("botão principal avança uma etapa; em Venda e Perdida não há", () => {
+    expect(proximoPasso("novo_lead")).toEqual({ destino: "cotacao", rotulo: "Avançar para Cotação" });
+    expect(proximoPasso("cotacao")).toEqual({ destino: "em_negociacao", rotulo: "Avançar para Em negociação" });
+    expect(proximoPasso("em_negociacao")).toEqual({ destino: "venda", rotulo: "Marcar como venda" });
+    expect(proximoPasso("venda")).toBeNull();
+    expect(proximoPasso("perdida")).toBeNull();
+  });
+
+  it("sem etapa na URL, abre a primeira que tem negociação", () => {
+    expect(etapaPadrao(agruparPorEtapa([negociacao("a", { etapa: "em_negociacao" })]))).toBe("em_negociacao");
+    expect(etapaPadrao(agruparPorEtapa([]))).toBe("novo_lead");
+  });
+
+  it("etapa aberta sem resultado: aponta a primeira que tem", () => {
+    const colunas = agruparPorEtapa([negociacao("a", { etapa: "venda" }), negociacao("b", { etapa: "perdida" })]);
+    expect(outraEtapaComResultado(colunas, "cotacao")).toBe("venda");
+    expect(outraEtapaComResultado(colunas, "venda")).toBeNull();
+    expect(outraEtapaComResultado(agruparPorEtapa([]), "cotacao")).toBeNull();
+  });
+
+  it("etapa da URL só vale se existir", () => {
+    expect(ehEtapa("venda")).toBe(true);
+    expect(ehEtapa("ganha")).toBe(false);
+    expect(ehEtapa(null)).toBe(false);
   });
 });

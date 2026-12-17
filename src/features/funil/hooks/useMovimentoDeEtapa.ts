@@ -17,6 +17,8 @@ export interface AvisoDeMovimento {
   texto: string;
   /** Para onde o "Desfazer" leva de volta. */
   desfazer: { id: string; etapa: EtapaFunil } | null;
+  /** Etapa para onde a negociação foi (o "Ver" leva até ela). */
+  destino: EtapaFunil | null;
 }
 
 export interface MovimentoDeEtapa {
@@ -53,8 +55,9 @@ export function useMovimentoDeEtapa(): MovimentoDeEtapa {
             tipo: "sucesso",
             texto: podeDesfazer ? `Movida para ${ROTULO_DA_ETAPA[para]}` : `Voltou para ${ROTULO_DA_ETAPA[para]}`,
             desfazer: podeDesfazer ? { id, etapa: de } : null,
+            destino: para,
           }),
-        onError: (erro) => setAviso({ tipo: "erro", texto: erro.mensagem, desfazer: null }),
+        onError: (erro) => setAviso({ tipo: "erro", texto: erro.mensagem, desfazer: null, destino: null }),
       },
     );
   };

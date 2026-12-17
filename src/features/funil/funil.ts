@@ -87,7 +87,7 @@ export function textoDoTempoNaEtapa(iso: string, agora: number): string {
 /** O que o cartão diz sobre preço, pela última cotação. */
 export function textoDaMensalidade(n: NegociacaoNoFunil): string {
   const ultima = n.ultima_cotacao;
-  if (ultima === null) return "Sem cotação";
+  if (ultima === null) return "Sem cotação ainda";
   if (ultima.status === "fora_da_tabela") return "Fora da tabela";
   if (ultima.plano === null) return "Sem plano escolhido";
   return `${formatarReais(ultima.plano.mensalidade_final_centavos)}/mês`;
@@ -106,3 +106,37 @@ export function pedeConfirmacao(destino: EtapaFunil, temCotacaoComPlanos: boolea
 
 export const PERGUNTA_VENDA_SEM_PLANOS =
   "Esta negociação não tem cotação com planos. Marcar como venda mesmo assim?";
+
+/** O botão principal do cartão: avança uma etapa. Em Venda e Perdida não há. */
+export interface ProximoPasso {
+  destino: EtapaFunil;
+  rotulo: string;
+}
+
+const PROXIMO_PASSO: Partial<Record<EtapaFunil, ProximoPasso>> = {
+  novo_lead: { destino: "cotacao", rotulo: "Avançar para Cotação" },
+  cotacao: { destino: "em_negociacao", rotulo: "Avançar para Em negociação" },
+  em_negociacao: { destino: "venda", rotulo: "Marcar como venda" },
+};
+
+export function proximoPasso(etapa: EtapaFunil): ProximoPasso | null {
+  return PROXIMO_PASSO[etapa] ?? null;
+}
+
+/** Sem etapa na URL: a primeira que tiver negociação (ou a primeira de todas). */
+export function etapaPadrao(colunas: Record<EtapaFunil, readonly NegociacaoNoFunil[]>): EtapaFunil {
+  return ETAPAS.find((etapa) => colunas[etapa].length > 0) ?? ETAPAS[0];
+}
+
+/** Com busca: a etapa aberta não achou nada, mas esta outra achou (a primeira na ordem do funil). */
+export function outraEtapaComResultado(
+  colunas: Record<EtapaFunil, readonly NegociacaoNoFunil[]>,
+  aberta: EtapaFunil,
+): EtapaFunil | null {
+  if (colunas[aberta].length > 0) return null;
+  return ETAPAS.find((etapa) => colunas[etapa].length > 0) ?? null;
+}
+
+export function ehEtapa(valor: unknown): valor is EtapaFunil {
+  return typeof valor === "string" && (ETAPAS as readonly string[]).includes(valor);
+}

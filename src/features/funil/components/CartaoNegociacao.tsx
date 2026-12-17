@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Separado from "@/components/Separado";
+import { formatarReais } from "@/domain/cotacao/dinheiro";
 import type { EtapaFunil } from "@/features/negociacoes/types";
-import { cotacaoVencida, textoDaMensalidade, textoDoTempoNaEtapa } from "../funil";
+import { cotacaoVencida, proximoPasso, textoDaMensalidade, textoDoTempoNaEtapa } from "../funil";
 import type { NegociacaoNoFunil } from "../types";
 import MoverPara from "./MoverPara";
 
@@ -18,12 +20,12 @@ interface CartaoNegociacaoProps {
   mostrarVendedor: boolean;
   aoMover: (destino: EtapaFunil) => void;
   movendo: boolean;
-  /** No desktop o cartão pode ser arrastado para outra coluna. */
-  arrastavel?: boolean;
-  aoComecarArrastar?: () => void;
-  aoTerminarArrastar?: () => void;
 }
 
+/**
+ * O cartão inteiro abre a negociação: o link do nome se estica por cima do cartão (after:inset-0).
+ * Os botões do rodapé ficam acima dele (relative z-10), então nunca abrem a negociação sem querer.
+ */
 export default function CartaoNegociacao({
   negociacao,
   agora,
@@ -31,43 +33,56 @@ export default function CartaoNegociacao({
   mostrarVendedor,
   aoMover,
   movendo,
-  arrastavel = false,
-  aoComecarArrastar,
-  aoTerminarArrastar,
 }: CartaoNegociacaoProps) {
   const { cliente, veiculo } = negociacao;
   const vencida = cotacaoVencida(negociacao, hoje);
-  const plano = negociacao.ultima_cotacao?.plano;
+  const plano = negociacao.ultima_cotacao?.plano ?? null;
+  const passo = proximoPasso(negociacao.etapa);
 
   return (
     <Paper
       component="article"
       variant="outlined"
       aria-busy={movendo}
-      className={`flex min-w-0 flex-col gap-2 p-2.5 ${arrastavel ? "cursor-grab active:cursor-grabbing" : ""} ${movendo ? "opacity-60" : ""}`}
-      draggable={arrastavel}
-      onDragStart={(evento) => {
-        evento.dataTransfer.setData("text/plain", negociacao.id);
-        evento.dataTransfer.effectAllowed = "move";
-        aoComecarArrastar?.();
-      }}
-      onDragEnd={aoTerminarArrastar}
+      className={`relative flex h-full min-w-0 flex-col gap-4 p-4 transition-colors hover:border-primary ${
+        movendo ? "opacity-60" : ""
+      }`}
     >
-      {/* O link não é arrastável sozinho: quem arrasta é o cartão. */}
-      <Link
-        href={`/negociacoes/${negociacao.id}`}
-        draggable={false}
-        className="flex flex-col gap-1 rounded text-inherit no-underline outline-offset-2 focus-visible:outline-2"
-      >
-        <Typography variant="subtitle2" component="h3" className="font-bold break-words">
-          {cliente.nome}
+      <div className="flex flex-col gap-1">
+        <Typography variant="h6" component="h3" className="font-bold leading-snug break-words">
+          <Link
+            href={`/negociacoes/${negociacao.id}`}
+            className="text-inherit no-underline outline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-2"
+          >
+            {cliente.nome}
+          </Link>
         </Typography>
         <Typography variant="body2" color="text.secondary" className="break-words">
           <Separado partes={[veiculo.marca, veiculo.modelo, veiculo.ano_modelo ?? "ano não informado"]} />
         </Typography>
-        <Typography variant="body2" className="font-medium break-words">
-          {plano ? <Separado partes={[plano.nome, textoDaMensalidade(negociacao)]} /> : textoDaMensalidade(negociacao)}
-        </Typography>
+      </div>
+
+      <div className="flex flex-col">
+        {plano ? (
+          <>
+            <Typography variant="h5" component="p" color="primary" className="font-bold">
+              {formatarReais(plano.mensalidade_final_centavos)}
+              <Typography component="span" variant="body2" color="text.secondary">
+                /mês
+              </Typography>
+            </Typography>
+            <Typography variant="body2" color="text.secondary" className="break-words">
+              Plano {plano.nome}
+            </Typography>
+          </>
+        ) : (
+          <Typography variant="body2" className="font-medium">
+            {textoDaMensalidade(negociacao)}
+          </Typography>
+        )}
+      </div>
+
+      <div className="flex flex-col items-start gap-1">
         <Typography variant="caption" color="text.secondary" className="break-words">
           <Separado
             partes={[
@@ -76,17 +91,42 @@ export default function CartaoNegociacao({
             ]}
           />
         </Typography>
-      </Link>
-      {vencida && (
-        <Chip size="small" color="warning" variant="outlined" label="Cotação vencida" className="self-start" />
-      )}
-      <MoverPara
-        etapaAtual={negociacao.etapa}
-        aoEscolher={aoMover}
-        desativado={movendo}
-        descricao={cliente.nome}
-        larguraTotal
-      />
+        {vencida && <Chip size="small" color="warning" variant="outlined" label="Cotação vencida" />}
+      </div>
+
+      {/* mt-auto: o rodapé fica no fim, e os cartões da mesma linha alinham. */}
+      <div className="relative z-10 mt-auto flex flex-wrap gap-2">
+        {passo ? (
+          <>
+            <Button
+              variant="contained"
+              size="small"
+              className="min-w-0 flex-1"
+              onClick={() => aoMover(passo.destino)}
+              disabled={movendo}
+              aria-label={`${passo.rotulo}: ${cliente.nome}`}
+            >
+              {passo.rotulo}
+            </Button>
+            <MoverPara
+              etapaAtual={negociacao.etapa}
+              excluir={[passo.destino]}
+              aoEscolher={aoMover}
+              desativado={movendo}
+              rotulo="Mais"
+              descricao={`outras etapas para ${cliente.nome}`}
+            />
+          </>
+        ) : (
+          <MoverPara
+            etapaAtual={negociacao.etapa}
+            aoEscolher={aoMover}
+            desativado={movendo}
+            descricao={cliente.nome}
+            larguraTotal
+          />
+        )}
+      </div>
     </Paper>
   );
 }

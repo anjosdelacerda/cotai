@@ -40,3 +40,8 @@ Registro das decisões tomadas durante o projeto e das correções feitas, com o
 - A mensalidade das listas (funil, cotações e Início) é lida do retrato no servidor; é sempre a final do plano escolhido, com adicionais e cupom. Com muito volume, o próximo passo seria uma view no banco.
 - Ir para Venda sem nenhuma cotação com planos pede confirmação em vez de bloquear, porque o teste não define essa regra.
 - Mover de etapa tem "Desfazer", porque o teste não define o que fazer com um clique errado. Desfazer é mover de volta: a hora da etapa passa a ser a do desfazer.
+
+**O funil com 5 colunas lado a lado ficava apertado**
+- O que aconteceu: o funil começou com as 5 colunas lado a lado, mas na tela de um notebook ficava apertado e difícil de ler.
+- Como percebi: testando na tela.
+- O que mudou: trocamos por uma etapa por vez, com a quantidade de cada uma sempre visível e um botão que avança a venda com um clique.

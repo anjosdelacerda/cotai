@@ -18,9 +18,8 @@ export default function PainelLayout({ usuario, children }: PainelLayoutProps) {
       <MenuLateral usuario={usuario} />
       <div className="md:pl-64">
         <BarraSuperior usuario={usuario} />
-        {/* O espaço de baixo no celular impede que a barra inferior cubra o conteúdo.
-            Página com data-largura-total (o funil) usa toda a largura, sem o limite de leitura. */}
-        <main className="mx-auto w-full max-w-6xl has-[[data-largura-total]]:max-w-none px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-10">
+        {/* O espaço de baixo no celular impede que a barra inferior cubra o conteúdo. */}
+        <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-10">
           {children}
         </main>
       </div>
