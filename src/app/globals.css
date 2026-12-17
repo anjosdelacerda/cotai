@@ -1,26 +1,28 @@
+@layer theme, base, mui, components, utilities;
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Cores e fontes vêm do tema do MUI (src/theme/theme.ts). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-primary: var(--mui-palette-primary-main);
+  --color-primary-dark: var(--mui-palette-primary-dark);
+  --color-primary-contraste: var(--mui-palette-primary-contrastText);
+  --color-secondary: var(--mui-palette-secondary-main);
+  --color-fundo: var(--mui-palette-background-default);
+  --color-papel: var(--mui-palette-background-paper);
+  --color-texto: var(--mui-palette-text-primary);
+  --color-texto-secundario: var(--mui-palette-text-secondary);
+  --color-borda: var(--mui-palette-divider);
+  --color-erro: var(--mui-palette-error-main);
+  --color-aviso: var(--mui-palette-warning-main);
+  --color-sucesso: var(--mui-palette-success-main);
+  --color-info: var(--mui-palette-info-main);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+  --font-sans: var(--font-overpass);
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Mesmos breakpoints do MUI. */
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-md: 56.25rem;
+  --breakpoint-lg: 75rem;
+  --breakpoint-xl: 96rem;
+  --breakpoint-2xl: initial;
 }
