@@ -1,12 +1,13 @@
 "use client";
 
 import { keepPreviousData, skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { chaveDaNegociacao } from "@/features/negociacoes/hooks/useNegociacao";
+import { atualizarListas, CHAVE_DAS_COTACOES, chaveDaNegociacao } from "@/features/negociacoes/hooks/chaves";
 import type { ErroApi } from "@/services/http";
 import { cotacoesService } from "@/services/cotacoes.service";
 import type {
   CotacaoCriada,
   CotacaoGravada,
+  CotacaoNaLista,
   PedidoCalculo,
   PedidoGerar,
   PedidoSimulacao,
@@ -42,7 +43,10 @@ export function useGerarCotacao() {
   return useMutation<CotacaoCriada, ErroApi, PedidoGerar>({
     mutationFn: cotacoesService.gerar,
     onSuccess: (_criada, pedido) =>
-      clienteConsultas.invalidateQueries({ queryKey: chaveDaNegociacao(pedido.negociacao_id) }),
+      Promise.all([
+        clienteConsultas.invalidateQueries({ queryKey: chaveDaNegociacao(pedido.negociacao_id) }),
+        atualizarListas(clienteConsultas),
+      ]),
   });
 }
 
@@ -52,5 +56,13 @@ export function useCotacaoGravada(id: string) {
     queryFn: () => cotacoesService.ler(id),
     // O retrato não muda: não precisa buscar de novo.
     staleTime: Infinity,
+  });
+}
+
+/** Todas as cotações que quem está logado pode ver, mais recentes primeiro. */
+export function useListaDeCotacoes() {
+  return useQuery<CotacaoNaLista[], ErroApi>({
+    queryKey: CHAVE_DAS_COTACOES,
+    queryFn: cotacoesService.listar,
   });
 }
