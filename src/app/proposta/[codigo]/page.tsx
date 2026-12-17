@@ -16,6 +16,16 @@ export async function generateMetadata({ params }: PageProps<"/proposta/[codigo]
     ...PRIVADA,
     title: { absolute: `Proposta nº ${numero}` },
     description: `${marca.nomeCompleto}: proposta nº ${numero}.`,
+    ...compartilhamento(numero),
+  };
+}
+
+function compartilhamento(numero: string): Metadata {
+  const title = `Proposta nº ${numero} | ${marca.nome}`;
+  const description = `Sua proposta de proteção veicular da ${marca.nomeCompleto}.`;
+  return {
+    openGraph: { type: "website", siteName: marca.nomeCompleto, locale: "pt_BR", title, description },
+    twitter: { card: "summary", title, description },
   };
 }
 
