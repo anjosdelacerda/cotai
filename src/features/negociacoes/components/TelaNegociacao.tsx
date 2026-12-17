@@ -20,6 +20,7 @@ import {
   type PedidoCalculo,
   type VeiculoParaCalculo,
 } from "@/features/cotacoes/types";
+import { deveVoltarAosAjustesIniciais } from "../ajustesLembrados";
 import { useNegociacao } from "../hooks/useNegociacao";
 import { ROTULO_DA_ETAPA, type CotacaoDaNegociacao } from "../types";
 import EditarNegociacao from "./EditarNegociacao";
@@ -64,16 +65,28 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
         : null,
     [dados],
   );
-  const ajustesDaUltima = useMemo<AjustesCotacao>(
-    () => (veiculo && ultima.data ? ajustesDoRetrato(ultima.data.retrato, veiculo) : null) ?? AJUSTES_INICIAIS,
+  const ajustesLembrados = useMemo<AjustesCotacao | null>(
+    () => (veiculo && ultima.data ? ajustesDoRetrato(ultima.data.retrato, veiculo) : null),
     [veiculo, ultima.data],
   );
+  const ajustesDaUltima = ajustesLembrados ?? AJUSTES_INICIAIS;
   const ajustes = ajustesDaTela ?? ajustesDaUltima;
   const pedido = useMemo<PedidoCalculo | null>(
     () => (veiculo && !ultima.isLoading ? { ...veiculo, ...ajustes } : null),
     [veiculo, ajustes, ultima.isLoading],
   );
   const calculo = useCalculo(pedido);
+  if (
+    deveVoltarAosAjustesIniciais({
+      mudouNaTela: ajustesDaTela !== null,
+      vieramDaUltima: ajustesLembrados !== null,
+      placeholder: calculo.isPlaceholderData,
+      buscando: calculo.isFetching,
+      status: calculo.data?.status,
+    })
+  ) {
+    setAjustesDaTela(AJUSTES_INICIAIS);
+  }
   const mudarAjustes = useCallback<AtualizarAjustes>(
     (atualizar) => setAjustesDaTela((atual) => atualizar(atual ?? ajustesDaUltima)),
     [ajustesDaUltima],

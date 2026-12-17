@@ -1,6 +1,13 @@
 import "server-only";
 import type { PostgrestError } from "@supabase/supabase-js";
-import { conflitosDoAdicional, gerarId, listarComE, mudancasDeConflito, ufsEmOutraRegional } from "@/features/configuracao/regras";
+import {
+  conflitosDoAdicional,
+  gerarId,
+  listarComE,
+  mudancasDeConflito,
+  nomeRepetido,
+  ufsEmOutraRegional,
+} from "@/features/configuracao/regras";
 import type {
   Adicional,
   Base,
@@ -297,7 +304,18 @@ async function gravarConflitos(cliente: ClienteSupabase, id: string, desejados: 
   }
 }
 
+async function nomesDosAdicionais(cliente: ClienteSupabase): Promise<ItemComNome[]> {
+  return buscarTodas("adicionais", (de, ate) => cliente.from("adicionais").select("id, nome").order("id").range(de, ate));
+}
+
+function recusarNomeRepetido(nome: string, existentes: ItemComNome[], ignorarId: string | null): void {
+  if (nomeRepetido(nome, existentes, ignorarId)) {
+    throw new ErroHttp(409, "nome_repetido", "Já existe um adicional com esse nome.");
+  }
+}
+
 export async function criarAdicional(cliente: ClienteSupabase, dados: DadosAdicional): Promise<string> {
+  recusarNomeRepetido(dados.nome, await nomesDosAdicionais(cliente), null);
   const id = await incluirComIdNovo(cliente, "adicionais", dados.nome, (novo) =>
     cliente.from("adicionais").insert({ id: novo, nome: dados.nome, preco_centavos: dados.preco_centavos }),
   );
@@ -306,6 +324,9 @@ export async function criarAdicional(cliente: ClienteSupabase, dados: DadosAdici
 }
 
 export async function alterarAdicional(cliente: ClienteSupabase, id: string, dados: DadosAdicional): Promise<boolean> {
+  const existentes = await nomesDosAdicionais(cliente);
+  const atual = existentes.find((a) => a.id === id);
+  if (atual && atual.nome !== dados.nome) recusarNomeRepetido(dados.nome, existentes, id);
   const { data, error } = await cliente
     .from("adicionais")
     .update({ nome: dados.nome, preco_centavos: dados.preco_centavos })

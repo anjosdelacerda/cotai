@@ -3,6 +3,8 @@ import {
   combinaComBusca,
   conflitosDoAdicional,
   gerarId,
+  nomeParaComparar,
+  nomeRepetido,
   idDoNome,
   listarComE,
   mudancasDeConflito,
@@ -126,5 +128,32 @@ describe("busca e textos", () => {
     expect(listarComE([])).toBe("");
     expect(listarComE(["usuários"])).toBe("usuários");
     expect(listarComE(["usuários", "negociações", "planos"])).toBe("usuários, negociações e planos");
+  });
+});
+
+describe("nomeRepetido", () => {
+  const existentes = [
+    { id: "carro_reserva_15_dias", nome: "Carro Reserva +15 dias" },
+    { id: "vidros", nome: "Proteção de Vidros" },
+  ];
+
+  it("ignora maiúscula, acento e espaço sobrando", () => {
+    expect(nomeParaComparar("  Proteção   de VIDROS ")).toBe("protecao de vidros");
+    expect(nomeRepetido(" protecao  de vidros ", existentes)).toBe(true);
+    expect(nomeRepetido("CARRO RESERVA +15 DIAS", existentes)).toBe(true);
+  });
+
+  it("trata números diferentes como nomes diferentes", () => {
+    expect(nomeRepetido("Carro Reserva +30 dias", existentes)).toBe(false);
+  });
+
+  it("ignora o próprio adicional ao editar", () => {
+    expect(nomeRepetido("proteção de vidros", existentes, "vidros")).toBe(false);
+    expect(nomeRepetido("proteção de vidros", existentes, "carro_reserva_15_dias")).toBe(true);
+  });
+
+  it("aceita nome novo", () => {
+    expect(nomeRepetido("Assistência 24h", existentes)).toBe(false);
+    expect(nomeRepetido("Assistência 24h", [])).toBe(false);
   });
 });
