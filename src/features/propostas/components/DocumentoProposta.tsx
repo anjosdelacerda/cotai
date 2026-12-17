@@ -108,6 +108,9 @@ function Participacao({ participacao }: { participacao: PropostaComPlanos["parti
           {formatarPercentual(participacao.bps)} da FIPE
         </Typography>
       )}
+      <Typography variant="body2" color="text.secondary">
+        É o valor que você paga se precisar usar a proteção.
+      </Typography>
     </section>
   );
 }
