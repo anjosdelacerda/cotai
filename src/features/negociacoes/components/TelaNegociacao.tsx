@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import BarraGerar, { type ResumoDoPlano } from "@/features/cotacoes/components/BarraGerar";
 import AvisosDeMovimento from "@/features/funil/components/AvisosDeMovimento";
 import MoverPara from "@/features/funil/components/MoverPara";
+import { planosParaVenda } from "@/features/funil/funil";
 import { useMovimentoDeEtapa } from "@/features/funil/hooks/useMovimentoDeEtapa";
 import PainelPlanos, { type AtualizarAjustes } from "@/features/cotacoes/components/PainelPlanos";
 import { useCalculo, useGerarCotacao } from "@/features/cotacoes/hooks/useCotacao";
@@ -117,7 +118,7 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
                   {
                     id,
                     etapa: negociacao.data.etapa,
-                    tem_cotacao_com_planos: negociacao.data.cotacoes.some((c) => c.status === "ok"),
+                    ...planosParaVenda(negociacao.data.cotacoes),
                   },
                   destino,
                 )
