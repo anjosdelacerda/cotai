@@ -27,7 +27,7 @@ const LISTA = [
 ];
 
 describe("filtrarCotacoes", () => {
-  it.each(["3", "000003", " 3 "])("%j acha a cotação 3 primeiro", (busca) => {
+  it.each(["3", "000003", " 3 ", "Nº 000003", "nº 3", "n 3", "N° 3", "nº3"])("%j acha a cotação 3 primeiro", (busca) => {
     expect(filtrarCotacoes(LISTA, busca, "todas")[0]?.numero).toBe(3);
   });
 
