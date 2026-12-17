@@ -12,7 +12,7 @@ import {
   paraDadosVeiculo,
   primeiroComErro,
   validarCliente,
-  validarVeiculo,
+  validarVeiculoDaNegociacao,
   VEICULO_VAZIO,
   type ErrosDoFormulario,
   type EstadoCliente,
@@ -51,7 +51,7 @@ export default function TelaNovaNegociacao() {
 
   const validar = (): ErrosDoFormulario => ({
     ...validarCliente(cliente),
-    ...validarVeiculo(veiculo, bases.find((b) => b.id === base)),
+    ...validarVeiculoDaNegociacao(veiculo, bases.find((b) => b.id === base)),
     ...(base ? {} : { base: "Escolha a base." }),
   });
   const errosNaTela = errosQueContinuam(erros, validar());

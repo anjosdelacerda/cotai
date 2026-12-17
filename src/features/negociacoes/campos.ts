@@ -1,3 +1,5 @@
+import { dataEmSaoPaulo } from "@/domain/cotacao/datas";
+
 export function digitosDoCelular(texto: string): string {
   const digitos = texto.replace(/\D/g, "");
   return digitos.length > 11 && digitos.startsWith("55") ? digitos.slice(2) : digitos;
@@ -35,3 +37,19 @@ export function formatarPlaca(texto: string): string {
 }
 
 export const LIMITE_CENTAVOS = 2_147_483_647;
+
+export const ANO_MINIMO_DO_MODELO = 1900;
+
+export function anoMaximoDoModelo(agora: Date): number {
+  return Number(dataEmSaoPaulo(agora).slice(0, 4)) + 1;
+}
+
+export function anoDoModeloValido(ano: number, agora: Date): boolean {
+  return Number.isInteger(ano) && ano >= ANO_MINIMO_DO_MODELO && ano <= anoMaximoDoModelo(agora);
+}
+
+export function mensagemDoAnoDoModelo(agora: Date): string {
+  return `Informe um ano com 4 dígitos, entre ${ANO_MINIMO_DO_MODELO} e ${anoMaximoDoModelo(agora)}, ou deixe em branco.`;
+}
+
+export const MENSAGEM_VALOR_FIPE_ZERO = "O valor FIPE precisa ser maior que zero.";

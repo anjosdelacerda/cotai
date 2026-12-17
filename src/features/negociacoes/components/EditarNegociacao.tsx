@@ -17,7 +17,7 @@ import {
   paraDadosVeiculo,
   primeiroComErro,
   validarCliente,
-  validarVeiculo,
+  validarVeiculoDaNegociacao,
   type ErrosDoFormulario,
   type EstadoCliente,
   type EstadoVeiculo,
@@ -50,7 +50,7 @@ export default function EditarNegociacao({ negociacao, aoFechar, aoSalvar }: Edi
 
   const validar = (): ErrosDoFormulario => ({
     ...validarCliente(cliente),
-    ...validarVeiculo(veiculo, opcoes.data?.bases.find((b) => b.id === base)),
+    ...validarVeiculoDaNegociacao(veiculo, opcoes.data?.bases.find((b) => b.id === base)),
   });
   const errosNaTela = errosQueContinuam(erros, validar());
 

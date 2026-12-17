@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  anoDoModeloValido,
+  anoMaximoDoModelo,
   celularValido,
   digitosDoCelular,
   formatarPlaca,
@@ -62,5 +64,21 @@ describe("placa", () => {
   it("exibe o formato antigo com traço e o Mercosul sem", () => {
     expect(formatarPlaca("abc1234")).toBe("ABC-1234");
     expect(formatarPlaca("abc1d23")).toBe("ABC1D23");
+  });
+});
+
+describe("ano do modelo", () => {
+  it("o máximo é o próximo ano pela data de São Paulo", () => {
+    expect(anoMaximoDoModelo(new Date("2027-01-01T02:30:00Z"))).toBe(2027);
+    expect(anoMaximoDoModelo(new Date("2027-01-01T03:00:00Z"))).toBe(2028);
+  });
+
+  it("aceita de 1900 até o próximo ano", () => {
+    const agora = new Date("2026-06-15T12:00:00Z");
+    expect(anoDoModeloValido(1900, agora)).toBe(true);
+    expect(anoDoModeloValido(2027, agora)).toBe(true);
+    expect(anoDoModeloValido(2028, agora)).toBe(false);
+    expect(anoDoModeloValido(1899, agora)).toBe(false);
+    expect(anoDoModeloValido(2020.5, agora)).toBe(false);
   });
 });

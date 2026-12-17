@@ -1,11 +1,14 @@
 import { formatarReais } from "@/domain/cotacao/dinheiro";
 import type { TipoVeiculo } from "@/domain/cotacao/tipos";
 import {
+  anoDoModeloValido,
   celularValido,
   digitosDoCelular,
   formatarPlaca,
   LIMITE_CENTAVOS,
   mascararCelular,
+  MENSAGEM_VALOR_FIPE_ZERO,
+  mensagemDoAnoDoModelo,
   normalizarPlaca,
   placaValida,
 } from "./campos";
@@ -142,6 +145,20 @@ export function validarVeiculo(veiculo: EstadoVeiculo, base: BaseComRegionais | 
   if (veiculo.placa.trim() !== "" && !placaValida(veiculo.placa)) {
     erros.placa = "Placa inválida. Use ABC-1234 ou ABC1D23.";
   }
+  return erros;
+}
+
+export function validarVeiculoDaNegociacao(
+  veiculo: EstadoVeiculo,
+  base: BaseComRegionais | undefined,
+  agora: Date = new Date(),
+): ErrosDoFormulario {
+  const erros = validarVeiculo(veiculo, base);
+  const ano = veiculo.ano.trim();
+  if (ano !== "" && !(/^\d{4}$/.test(ano) && anoDoModeloValido(Number(ano), agora))) {
+    erros.ano = mensagemDoAnoDoModelo(agora);
+  }
+  if (veiculo.valor !== null && veiculo.valor <= 0) erros.valor = MENSAGEM_VALOR_FIPE_ZERO;
   return erros;
 }
 

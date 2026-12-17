@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { errosQueContinuam, validarCliente, type ErrosDoFormulario } from "./formulario";
+import {
+  errosQueContinuam,
+  validarCliente,
+  validarVeiculoDaNegociacao,
+  VEICULO_VAZIO,
+  type ErrosDoFormulario,
+} from "./formulario";
 
 describe("errosQueContinuam", () => {
   const mostrados: ErrosDoFormulario = { nome: "Informe o nome do cliente.", celular: "Informe o celular." };
@@ -26,5 +32,28 @@ describe("errosQueContinuam", () => {
 
   it("antes de enviar, nada aparece", () => {
     expect(errosQueContinuam({}, validarCliente({ nome: "", celular: "", email: "" }))).toEqual({});
+  });
+});
+
+describe("validarVeiculoDaNegociacao", () => {
+  const agora = new Date("2027-01-01T02:30:00Z");
+  const veiculo = { ...VEICULO_VAZIO, marca: "Fiat", modelo: "Uno", valor: 3_000_000 };
+
+  it("aceita o próximo ano pela data de São Paulo", () => {
+    expect(validarVeiculoDaNegociacao({ ...veiculo, ano: "2027" }, undefined, agora).ano).toBeUndefined();
+  });
+
+  it("recusa ano depois do próximo", () => {
+    expect(validarVeiculoDaNegociacao({ ...veiculo, ano: "2028" }, undefined, agora).ano).toContain("1900 e 2027");
+  });
+
+  it("ano em branco continua valendo", () => {
+    expect(validarVeiculoDaNegociacao({ ...veiculo, ano: "" }, undefined, agora).ano).toBeUndefined();
+  });
+
+  it("recusa valor FIPE zero", () => {
+    expect(validarVeiculoDaNegociacao({ ...veiculo, valor: 0 }, undefined, agora).valor).toBe(
+      "O valor FIPE precisa ser maior que zero.",
+    );
   });
 });
