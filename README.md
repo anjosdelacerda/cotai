@@ -2,7 +2,7 @@
 
 Sistema de cotação de proteção veicular. O vendedor cadastra o cliente e o veículo, vê os planos com o preço calculado pelas regras da base, gera a cotação, envia a proposta pública pelo WhatsApp e acompanha a negociação no funil. O admin vê toda a equipe e cuida dos usuários, planos e tabelas de preços.
 
-- App: LINK_DO_APP
+- App: [LINK_DO_APP](https://cotai-puce.vercel.app/entrar)
 - Como rodar localmente, passo a passo: [docs/README.md](docs/README.md)
 
 ## Tecnologias
