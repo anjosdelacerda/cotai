@@ -11,11 +11,17 @@ import MoverPara from "@/features/funil/components/MoverPara";
 import { planosParaVenda } from "@/features/funil/funil";
 import { useMovimentoDeEtapa } from "@/features/funil/hooks/useMovimentoDeEtapa";
 import PainelPlanos, { type AtualizarAjustes } from "@/features/cotacoes/components/PainelPlanos";
-import { useCalculo, useGerarCotacao } from "@/features/cotacoes/hooks/useCotacao";
+import { ajustesDoRetrato } from "@/features/cotacoes/ajustesDoRetrato";
+import { useCalculo, useCotacaoGravada, useGerarCotacao } from "@/features/cotacoes/hooks/useCotacao";
 import { marcarComoRecemGerada } from "@/features/cotacoes/recemGerada";
-import { AJUSTES_INICIAIS, type AjustesCotacao, type PedidoCalculo } from "@/features/cotacoes/types";
+import {
+  AJUSTES_INICIAIS,
+  type AjustesCotacao,
+  type PedidoCalculo,
+  type VeiculoParaCalculo,
+} from "@/features/cotacoes/types";
 import { useNegociacao } from "../hooks/useNegociacao";
-import { ROTULO_DA_ETAPA } from "../types";
+import { ROTULO_DA_ETAPA, type CotacaoDaNegociacao } from "../types";
 import EditarNegociacao from "./EditarNegociacao";
 import { Carregando, Falha } from "./EstadoDeCarregamento";
 import ListaCotacoes from "./ListaCotacoes";
@@ -27,16 +33,23 @@ interface TelaNegociacaoProps {
 
 export const AVISO_SEM_PLANO = "Nenhum plano escolhido: o cliente vai decidir pela proposta.";
 
+function idDaUltimaComPlanos(cotacoes: readonly CotacaoDaNegociacao[] | undefined): string | null {
+  const comPlanos = (cotacoes ?? []).filter((c) => c.status === "ok");
+  if (comPlanos.length === 0) return null;
+  return comPlanos.reduce((maior, c) => (c.numero > maior.numero ? c : maior)).id;
+}
+
 export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
   const router = useRouter();
   const negociacao = useNegociacao(id);
   const gerar = useGerarCotacao();
   const movimento = useMovimentoDeEtapa();
-  const [ajustes, setAjustes] = useState<AjustesCotacao>(AJUSTES_INICIAIS);
+  const [ajustesDaTela, setAjustesDaTela] = useState<AjustesCotacao | null>(null);
   const [editando, setEditando] = useState(false);
 
   const dados = negociacao.data;
-  const pedido = useMemo<PedidoCalculo | null>(
+  const ultima = useCotacaoGravada(idDaUltimaComPlanos(dados?.cotacoes));
+  const veiculo = useMemo<VeiculoParaCalculo | null>(
     () =>
       dados
         ? {
@@ -47,15 +60,26 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
             modelo: dados.veiculo.modelo,
             ano_modelo: dados.veiculo.ano_modelo,
             valor_fipe_centavos: dados.veiculo.valor_fipe_centavos,
-            ...ajustes,
           }
         : null,
-    [dados, ajustes],
+    [dados],
+  );
+  const ajustesDaUltima = useMemo<AjustesCotacao>(
+    () => (veiculo && ultima.data ? ajustesDoRetrato(ultima.data.retrato, veiculo) : null) ?? AJUSTES_INICIAIS,
+    [veiculo, ultima.data],
+  );
+  const ajustes = ajustesDaTela ?? ajustesDaUltima;
+  const pedido = useMemo<PedidoCalculo | null>(
+    () => (veiculo && !ultima.isLoading ? { ...veiculo, ...ajustes } : null),
+    [veiculo, ajustes, ultima.isLoading],
   );
   const calculo = useCalculo(pedido);
-  const mudarAjustes = useCallback<AtualizarAjustes>((atualizar) => setAjustes(atualizar), []);
+  const mudarAjustes = useCallback<AtualizarAjustes>(
+    (atualizar) => setAjustesDaTela((atual) => atualizar(atual ?? ajustesDaUltima)),
+    [ajustesDaUltima],
+  );
 
-  if (negociacao.isPending) return <Carregando texto="Carregando a negociação..." />;
+  if (negociacao.isPending || ultima.isLoading) return <Carregando texto="Carregando a negociação..." />;
   if (negociacao.isError) {
     return (
       <div className="flex flex-col gap-3">
@@ -161,7 +185,7 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
           aoFechar={() => setEditando(false)}
           aoSalvar={() => {
             setEditando(false);
-            setAjustes(AJUSTES_INICIAIS);
+            setAjustesDaTela(AJUSTES_INICIAIS);
           }}
         />
       )}

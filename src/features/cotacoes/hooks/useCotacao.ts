@@ -45,10 +45,10 @@ export function useGerarCotacao() {
   });
 }
 
-export function useCotacaoGravada(id: string) {
+export function useCotacaoGravada(id: string | null) {
   return useQuery<CotacaoGravada, ErroApi>({
     queryKey: ["cotacao", id],
-    queryFn: () => cotacoesService.ler(id),
+    queryFn: id ? () => cotacoesService.ler(id) : skipToken,
     staleTime: Infinity,
   });
 }

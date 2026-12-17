@@ -11,7 +11,7 @@ Passo a passo para subir o projeto do zero na sua máquina.
 ## 2. Baixar o código e instalar as dependências
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/anjosdelacerda/cotai.git
 cd cotai
 npm install
 ```

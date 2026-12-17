@@ -149,7 +149,7 @@ export async function avancarParaCotacao(cliente: ClienteSupabase, id: string): 
     .from("negociacoes")
     .update({ etapa: "cotacao" })
     .eq("id", id)
-    .eq("etapa", "novo_lead");
+    .in("etapa", ["novo_lead", "perdida"]);
   if (error) throw new ErroDeBanco("negociacoes", error);
 }
 
