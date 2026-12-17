@@ -9,7 +9,10 @@ import {
   proximoPasso,
   filtrarNegociacoes,
   moverNaLista,
-  pedeConfirmacao,
+  perguntaAntesDeMover,
+  planosParaVenda,
+  PERGUNTA_VENDA_SEM_PLANO_ESCOLHIDO,
+  PERGUNTA_VENDA_SEM_PLANOS,
   tempoDesde,
   textoDoTempoNaEtapa,
   textoDaMensalidade,
@@ -28,6 +31,7 @@ function negociacao(id: string, parcial: Partial<NegociacaoNoFunil> = {}): Negoc
     vendedor: { id: "v1", nome: "Ana" },
     ultima_cotacao: null,
     tem_cotacao_com_planos: false,
+    ultima_com_planos_tem_plano: false,
     ...parcial,
   };
 }
@@ -124,9 +128,36 @@ describe("cartão", () => {
   });
 
   it("Venda sem cotação com planos pede confirmação", () => {
-    expect(pedeConfirmacao("venda", false)).toBe(true);
-    expect(pedeConfirmacao("venda", true)).toBe(false);
-    expect(pedeConfirmacao("perdida", false)).toBe(false);
+    const semPlanos = { tem_cotacao_com_planos: false, ultima_com_planos_tem_plano: false };
+    expect(perguntaAntesDeMover("venda", semPlanos)).toBe(PERGUNTA_VENDA_SEM_PLANOS);
+    expect(perguntaAntesDeMover("perdida", semPlanos)).toBeNull();
+  });
+
+  it("Venda com a última cotação sem plano escolhido pede confirmação", () => {
+    const semEscolha = { tem_cotacao_com_planos: true, ultima_com_planos_tem_plano: false };
+    expect(perguntaAntesDeMover("venda", semEscolha)).toBe(PERGUNTA_VENDA_SEM_PLANO_ESCOLHIDO);
+    expect(perguntaAntesDeMover("em_negociacao", semEscolha)).toBeNull();
+  });
+
+  it("planosParaVenda olha a última cotação com planos", () => {
+    expect(planosParaVenda([])).toEqual({ tem_cotacao_com_planos: false, ultima_com_planos_tem_plano: false });
+    expect(
+      planosParaVenda([
+        { numero: 3, status: "fora_da_tabela", plano_escolhido: null },
+        { numero: 2, status: "ok", plano_escolhido: "ouro" },
+        { numero: 1, status: "ok", plano_escolhido: null },
+      ]),
+    ).toEqual({ tem_cotacao_com_planos: true, ultima_com_planos_tem_plano: true });
+    expect(
+      planosParaVenda([
+        { numero: 1, status: "ok", plano_escolhido: "ouro" },
+        { numero: 2, status: "ok", plano_escolhido: null },
+      ]),
+    ).toEqual({ tem_cotacao_com_planos: true, ultima_com_planos_tem_plano: false });
+  });
+
+  it("Venda com plano escolhido não pergunta", () => {
+    expect(perguntaAntesDeMover("venda", { tem_cotacao_com_planos: true, ultima_com_planos_tem_plano: true })).toBeNull();
   });
 });
 

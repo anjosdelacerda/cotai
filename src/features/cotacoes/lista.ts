@@ -4,8 +4,8 @@ import type { CotacaoNaLista, FiltroDeCotacoes } from "./types";
 export const POR_PAGINA = 20;
 
 function numeroBuscado(busca: string): number | null {
-  const limpo = busca.trim();
-  return /^\d+$/.test(limpo) ? Number(limpo) : null;
+  const achado = /^(?:n\s*[º°o]?\s*\.?\s*)?(\d+)$/i.exec(busca.trim());
+  return achado?.[1] ? Number(achado[1]) : null;
 }
 
 function textoDaCotacao(c: CotacaoNaLista): string {

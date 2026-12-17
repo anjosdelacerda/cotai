@@ -13,7 +13,7 @@ const COLUNAS_DO_FUNIL = `
   clientes ( nome ),
   perfis ( nome ),
   ultima:cotacoes ( id, numero, criada_em, status, valida_ate, plano_escolhido, planos:retrato->planos ),
-  com_planos:cotacoes ( id )
+  com_planos:cotacoes ( id, plano_escolhido )
 `;
 
 function paginaDoFunil(cliente: ClienteSupabase, etapas: readonly EtapaFunil[] | undefined, de: number, ate: number) {
@@ -23,6 +23,7 @@ function paginaDoFunil(cliente: ClienteSupabase, etapas: readonly EtapaFunil[] |
     .order("numero", { referencedTable: "ultima", ascending: false })
     .limit(1, { referencedTable: "ultima" })
     .eq("com_planos.status", "ok")
+    .order("numero", { referencedTable: "com_planos", ascending: false })
     .limit(1, { referencedTable: "com_planos" });
   return (etapas ? consulta.in("etapa", [...etapas]) : consulta)
     .order("etapa_mudou_em", { ascending: false })
@@ -53,6 +54,7 @@ function paraNegociacaoNoFunil(linha: LinhaDoFunil): NegociacaoNoFunil {
         }
       : null,
     tem_cotacao_com_planos: linha.com_planos.length > 0,
+    ultima_com_planos_tem_plano: (linha.com_planos[0]?.plano_escolhido ?? null) !== null,
   };
 }
 

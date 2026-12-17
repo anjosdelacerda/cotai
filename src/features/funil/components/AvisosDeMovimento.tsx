@@ -8,7 +8,6 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import Snackbar from "@mui/material/Snackbar";
-import { PERGUNTA_VENDA_SEM_PLANOS } from "../funil";
 import type { EtapaFunil } from "@/features/negociacoes/types";
 import type { MovimentoDeEtapa } from "../hooks/useMovimentoDeEtapa";
 
@@ -28,7 +27,7 @@ export default function AvisosDeMovimento({ movimento, posicao = "embaixo", aoVe
       <Dialog open={pendente !== null} onClose={movimento.cancelar} aria-labelledby="titulo-confirmar-venda">
         <DialogTitle id="titulo-confirmar-venda">Marcar como venda?</DialogTitle>
         <DialogContent>
-          <DialogContentText>{PERGUNTA_VENDA_SEM_PLANOS}</DialogContentText>
+          <DialogContentText>{pendente?.pergunta}</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={movimento.cancelar}>Cancelar</Button>

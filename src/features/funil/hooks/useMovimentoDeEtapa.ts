@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import { ROTULO_DA_ETAPA, type EtapaFunil } from "@/features/negociacoes/types";
-import { pedeConfirmacao } from "../funil";
+import { perguntaAntesDeMover, type PlanosParaVenda } from "../funil";
 import { useMoverEtapa } from "./useFunil";
 
-export interface NegociacaoParaMover {
+export interface NegociacaoParaMover extends PlanosParaVenda {
   id: string;
   etapa: EtapaFunil;
-  tem_cotacao_com_planos: boolean;
 }
 
 export interface AvisoDeMovimento {
@@ -20,7 +19,7 @@ export interface AvisoDeMovimento {
 
 export interface MovimentoDeEtapa {
   pedir: (negociacao: NegociacaoParaMover, destino: EtapaFunil) => void;
-  pendente: { negociacao: NegociacaoParaMover; destino: EtapaFunil } | null;
+  pendente: { negociacao: NegociacaoParaMover; destino: EtapaFunil; pergunta: string } | null;
   confirmar: () => void;
   cancelar: () => void;
   aviso: AvisoDeMovimento | null;
@@ -54,7 +53,8 @@ export function useMovimentoDeEtapa(): MovimentoDeEtapa {
   return {
     pedir: (negociacao, destino) => {
       if (destino === negociacao.etapa) return;
-      if (pedeConfirmacao(destino, negociacao.tem_cotacao_com_planos)) setPendente({ negociacao, destino });
+      const pergunta = perguntaAntesDeMover(destino, negociacao);
+      if (pergunta) setPendente({ negociacao, destino, pergunta });
       else executar(negociacao.id, negociacao.etapa, destino, true);
     },
     pendente,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Autocomplete from "@mui/material/Autocomplete";
 import MenuItem from "@mui/material/MenuItem";
@@ -13,6 +13,7 @@ import { dataEmSaoPaulo } from "@/domain/cotacao/datas";
 import { lerReais } from "@/domain/cotacao/dinheiro";
 import type { TipoVeiculo } from "@/domain/cotacao/tipos";
 import { ANO_ZERO_KM, MENSAGEM_FIPE_FORA, type ItemFipe } from "@/services/fipe.service";
+import { anoDoItem, decidirAno, filtrarAnos } from "../ano";
 import { acharPeloNome, filtrarEstados, filtrarPorNome, type OpcaoDeEstado } from "../busca";
 import { formatarPlaca } from "../campos";
 import { nomeDoEstado } from "../estados";
@@ -55,10 +56,19 @@ function rotuloDoAno(item: ItemFipe): string {
   return item.name.replace(String(ANO_ZERO_KM), "Zero km");
 }
 
-function anoDoItem(item: ItemFipe): string {
-  const ano = Number(item.code.split("-")[0]);
-  return ano === ANO_ZERO_KM ? dataEmSaoPaulo(new Date()).slice(0, 4) : String(ano);
+function anoAtual(): string {
+  return dataEmSaoPaulo(new Date()).slice(0, 4);
 }
+
+function semValorDaFipe(v: EstadoVeiculo): EstadoVeiculo {
+  return {
+    ...v,
+    valor: v.fipe.valor ? null : v.valor,
+    fipe: { ...v.fipe, ano: null, valor: false, rotuloDoAno: null },
+  };
+}
+
+const AJUDA_ANO_REPETIDO = "Esse ano tem mais de uma opção na FIPE. Escolha na lista.";
 
 export default function CamposVeiculo({
   veiculo,
@@ -75,6 +85,7 @@ export default function CamposVeiculo({
   const anos = useAnosFipe(veiculo.tipo, veiculo.fipe.marca, veiculo.fipe.modelo);
   const buscarValor = useBuscarValorFipe();
   const [valorFalhou, setValorFalhou] = useState(false);
+  const pedidoDoValor = useRef(0);
 
   const baseEscolhida = bases.find((b) => b.id === base);
   const ufs = ufsDaBase(baseEscolhida);
@@ -143,9 +154,10 @@ export default function CamposVeiculo({
 
   const escolherAno = (item: ItemFipe) => {
     const { marca, modelo } = veiculo.fipe;
+    const pedido = ++pedidoDoValor.current;
     aoMudar((v) => ({
       ...v,
-      ano: anoDoItem(item),
+      ano: anoDoItem(item, anoAtual()),
       fipe: { ...v.fipe, ano: item.code, rotuloDoAno: rotuloDoAno(item) },
     }));
     if (marca === null || modelo === null) return;
@@ -155,17 +167,38 @@ export default function CamposVeiculo({
       .then((resposta) => {
         const centavos = lerReais(resposta.price);
         if (centavos === null) throw new Error("preço ilegível");
+        if (pedido !== pedidoDoValor.current) return;
         aoMudar((v) =>
           v.fipe.ano === item.code && v.fipe.modelo === modelo
             ? { ...v, valor: centavos, fipe: { ...v.fipe, valor: true } }
             : v,
         );
       })
-      .catch(() => setValorFalhou(true));
+      .catch(() => {
+        if (pedido === pedidoDoValor.current) setValorFalhou(true);
+      });
   };
+
+  const digitarAno = (texto: string) => {
+    pedidoDoValor.current += 1;
+    const decisao = decidirAno(texto, anos.data, anoAtual());
+    if (decisao.tipo === "escolher") {
+      escolherAno(decisao.item);
+      return;
+    }
+    aoMudar((v) => ({ ...semValorDaFipe(v), ano: texto }));
+  };
+
+  const mudarValor = (valor: number | null) => {
+    pedidoDoValor.current += 1;
+    aoMudar((v) => ({ ...v, valor, fipe: { ...v.fipe, valor: false } }));
+  };
+
+  const anoRepetido = veiculo.fipe.ano === null && decidirAno(veiculo.ano, anos.data, anoAtual()).tipo === "varias";
 
   const ajudaDoAno =
     erros.ano ??
+    (anoRepetido ? AJUDA_ANO_REPETIDO : undefined) ??
     (veiculo.fipe.rotuloDoAno ? `FIPE: ${veiculo.fipe.rotuloDoAno}` : veiculo.ano.trim() === "" ? AVISO_SEM_ANO : undefined);
 
   return (
@@ -266,14 +299,13 @@ export default function CamposVeiculo({
           options={anos.data ?? []}
           getOptionLabel={(o) => (typeof o === "string" ? o : rotuloDoAno(o))}
           getOptionKey={(o) => (typeof o === "string" ? o : o.code)}
-          filterOptions={(opcoes) => opcoes}
+          filterOptions={(opcoes, { inputValue }) => filtrarAnos(opcoes, inputValue, anoAtual())}
           loading={anos.isFetching}
           value={null}
           inputValue={veiculo.ano}
           onInputChange={(_e, texto, motivo) => {
             if (motivo !== "input" && motivo !== "clear") return;
-            const ano = motivo === "clear" ? "" : texto.replace(/\D/g, "").slice(0, 4);
-            aoMudar((v) => ({ ...v, ano, fipe: { ...v.fipe, ano: null, rotuloDoAno: null } }));
+            digitarAno(motivo === "clear" ? "" : texto.replace(/\D/g, "").slice(0, 4));
           }}
           onChange={(_e, escolha) => {
             if (escolha !== null && typeof escolha !== "string") escolherAno(escolha);
@@ -299,7 +331,7 @@ export default function CamposVeiculo({
           label="Valor FIPE"
           required
           valor={veiculo.valor}
-          aoMudar={(valor) => aoMudar((v) => ({ ...v, valor, fipe: { ...v.fipe, valor: false } }))}
+          aoMudar={mudarValor}
           error={Boolean(erros.valor)}
           helperText={erros.valor ?? (veiculo.fipe.valor ? "Valor da FIPE. Pode ajustar." : undefined)}
           disabled={desativado}

@@ -86,12 +86,36 @@ export function cotacaoVencida(n: NegociacaoNoFunil, hoje: string): boolean {
   return ultima !== null && ultima.status === "ok" && situacaoDaValidade(ultima.valida_ate, hoje) === "vencida";
 }
 
-export function pedeConfirmacao(destino: EtapaFunil, temCotacaoComPlanos: boolean): boolean {
-  return destino === "venda" && !temCotacaoComPlanos;
-}
-
 export const PERGUNTA_VENDA_SEM_PLANOS =
   "Esta negociação não tem cotação com planos. Marcar como venda mesmo assim?";
+
+export const PERGUNTA_VENDA_SEM_PLANO_ESCOLHIDO =
+  "A última cotação não tem plano escolhido. Marcar como venda mesmo assim?";
+
+export interface PlanosParaVenda {
+  tem_cotacao_com_planos: boolean;
+  ultima_com_planos_tem_plano: boolean;
+}
+
+interface CotacaoParaVenda {
+  numero: number;
+  status: string;
+  plano_escolhido: string | null;
+}
+
+export function planosParaVenda(cotacoes: readonly CotacaoParaVenda[]): PlanosParaVenda {
+  const ultima = cotacoes
+    .filter((c) => c.status === "ok")
+    .reduce<CotacaoParaVenda | null>((maior, c) => (maior === null || c.numero > maior.numero ? c : maior), null);
+  return { tem_cotacao_com_planos: ultima !== null, ultima_com_planos_tem_plano: (ultima?.plano_escolhido ?? null) !== null };
+}
+
+export function perguntaAntesDeMover(destino: EtapaFunil, planos: PlanosParaVenda): string | null {
+  if (destino !== "venda") return null;
+  if (!planos.tem_cotacao_com_planos) return PERGUNTA_VENDA_SEM_PLANOS;
+  if (!planos.ultima_com_planos_tem_plano) return PERGUNTA_VENDA_SEM_PLANO_ESCOLHIDO;
+  return null;
+}
 
 export interface ProximoPasso {
   destino: EtapaFunil;

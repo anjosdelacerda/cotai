@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
-import AddRounded from "@mui/icons-material/AddRounded";
 import Separado from "@/components/Separado";
 import { marca } from "@/config/marca";
 import type { Papel } from "@/features/auth/types";
@@ -81,18 +79,13 @@ export default function TelaInicio({ nome, papel }: TelaInicioProps) {
   const ehAdmin = papel === "admin";
 
   const cabecalho = (
-    <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex flex-col gap-1">
-        <Typography variant="h5" component="h1" className="font-bold">
-          Olá, {primeiroNome(nome)}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {ehAdmin ? "O resumo do dia de toda a equipe." : "O resumo do seu dia."}
-        </Typography>
-      </div>
-      <Button component={Link} href="/negociacoes/nova" variant="contained" startIcon={<AddRounded />}>
-        Nova negociação
-      </Button>
+    <header className="flex flex-col gap-1">
+      <Typography variant="h5" component="h1" className="font-bold">
+        Olá, {primeiroNome(nome)}
+      </Typography>
+      <Typography variant="body2" color="text.secondary">
+        {ehAdmin ? "O resumo do dia de toda a equipe." : "O resumo do seu dia."}
+      </Typography>
     </header>
   );
 
@@ -127,12 +120,9 @@ export default function TelaInicio({ nome, papel }: TelaInicioProps) {
             {ehAdmin
               ? "A equipe ainda não tem nenhuma negociação."
               : "Você ainda não tem nenhuma negociação."}{" "}
-            O primeiro passo é cadastrar o cliente e o veículo em uma nova negociação. Depois é só escolher o plano e
+            O primeiro passo é cadastrar o cliente e o veículo em uma nova negociação, pelo menu. Depois é só escolher o plano e
             gerar a cotação.
           </Typography>
-          <Button component={Link} href="/negociacoes/nova" variant="contained">
-            Começar a primeira negociação
-          </Button>
         </Paper>
       </div>
     );

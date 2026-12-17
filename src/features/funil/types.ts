@@ -29,6 +29,7 @@ export interface NegociacaoNoFunil {
   vendedor: { id: string; nome: string | null };
   ultima_cotacao: UltimaCotacao | null;
   tem_cotacao_com_planos: boolean;
+  ultima_com_planos_tem_plano: boolean;
 }
 
 export interface EtapaMudada {

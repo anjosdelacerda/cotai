@@ -108,3 +108,29 @@ Registro das decisões tomadas durante o projeto e das correções feitas, com o
 - **"Copiar de outra regional" só preenche o formulário.** Nada é gravado até clicar em Salvar.
 - **Sair da página do plano ou da tabela com mudanças não salvas pede confirmação**, e trocar de regional com a composição alterada também. O aviso vale para os links do app e para fechar ou recarregar a aba. O botão Voltar do navegador não é pego, porque segurá-lo exige mexer no histórico do navegador, o que atrapalha a navegação.
 - **No celular, a barra com Salvar fica presa embaixo, acima do menu**, e no fim da página ela para depois do último item, então nunca cobre o último serviço ou adicional.
+
+## Ajustes finais (teste de QA)
+
+### Correções
+
+**O ano digitado não buscava o valor FIPE**
+- O que aconteceu: digitar o ano não filtrava a lista nem buscava o valor; um valor antigo da FIPE podia ficar com o ano novo, e uma resposta atrasada de outro ano podia preencher o campo.
+- Como percebi: teste de QA.
+- O que mudou: a lista filtra pelo que foi digitado. Ano completo que aparece uma vez na lista é escolhido e o valor FIPE é buscado, como no clique. Ano que aparece mais de uma vez (combustíveis ou Zero km) limpa o valor vindo da FIPE e pede para escolher na lista. Ano que não existe, incompleto ou apagado limpa o valor vindo da FIPE. Valor digitado à mão nunca é apagado, e só a resposta do último pedido preenche o campo. A decisão fica numa função pura, com testes.
+
+**A negociação aceitava valor FIPE zero e ano muito à frente**
+- O que aconteceu: dava para salvar a negociação com valor FIPE R$ 0,00 e ano até 2100.
+- Como percebi: teste de QA.
+- O que mudou: na nova negociação e na edição, na tela e no servidor, o valor FIPE precisa ser maior que zero e o ano vai até o próximo ano, pela data de São Paulo. O cálculo e a simulação não mudaram.
+
+**Venda sem plano escolhido passava direto**
+- O que aconteceu: a negociação ia para Venda sem aviso quando a última cotação com planos não tinha plano escolhido.
+- Como percebi: teste de QA.
+- O que mudou: no funil e na negociação, mover para Venda nesse caso pede confirmação: "A última cotação não tem plano escolhido. Marcar como venda mesmo assim?". A confirmação de quando não há cotação com planos continua.
+
+## O que ficou de fora
+
+- Lembrar os ajustes (plano, adicionais, adesão e cupom) ao voltar para a negociação.
+- Registrar o motivo da perda ao mover para Perdida.
+- Duplicar uma tabela de preços.
+- Criar usuário pela tela; hoje é pelo script `banco:usuarios`.

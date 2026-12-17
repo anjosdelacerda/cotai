@@ -73,8 +73,16 @@ describe("filtrarEstados", () => {
     { uf: "SP", nome: "São Paulo" },
   ];
 
-  it.each(["sp", "SP", "são p", "sao paulo", "paulo"])("%j acha São Paulo primeiro", (busca) => {
-    expect(filtrarEstados(ESTADOS, busca)[0]?.uf).toBe("SP");
+  it.each(["sp", "SP", " Sp "])("sigla exata %j mostra só São Paulo", (busca) => {
+    expect(filtrarEstados(ESTADOS, busca).map((e) => e.uf)).toEqual(["SP"]);
+  });
+
+  it.each(["são p", "sao paulo", "paulo"])("%j acha São Paulo pelo nome", (busca) => {
+    expect(filtrarEstados(ESTADOS, busca).map((e) => e.uf)).toEqual(["SP"]);
+  });
+
+  it("sigla exata não mistura estados que combinam pelo nome", () => {
+    expect(filtrarEstados(ESTADOS, "es").map((e) => e.uf)).toEqual(["ES"]);
   });
 
   it("'rio' acha o Rio de Janeiro", () => {

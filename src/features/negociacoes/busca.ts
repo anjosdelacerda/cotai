@@ -42,6 +42,6 @@ export function filtrarEstados(estados: readonly OpcaoDeEstado[], busca: string)
   const sigla = chaveDeBusca(busca);
   if (sigla === "") return [...estados];
   const pelaSigla = estados.filter((estado) => estado.uf.toLowerCase() === sigla);
-  const peloNome = estados.filter((estado) => !pelaSigla.includes(estado) && combina(estado.nome, busca));
-  return [...pelaSigla, ...peloNome];
+  if (pelaSigla.length > 0) return pelaSigla;
+  return estados.filter((estado) => combina(estado.nome, busca));
 }

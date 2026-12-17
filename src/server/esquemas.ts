@@ -2,9 +2,12 @@ import "server-only";
 import { z } from "zod";
 import { formatarReais } from "@/domain/cotacao/dinheiro";
 import {
+  anoDoModeloValido,
   celularValido,
   digitosDoCelular,
   LIMITE_CENTAVOS,
+  MENSAGEM_VALOR_FIPE_ZERO,
+  mensagemDoAnoDoModelo,
   normalizarPlaca,
   placaValida,
 } from "@/features/negociacoes/campos";
@@ -46,13 +49,13 @@ export const esquemaVeiculo = z.object({
   marca: z.string({ error: "Informe a marca." }).trim().min(1, "Informe a marca.").max(120, "Marca muito longa."),
   modelo: z.string({ error: "Informe o modelo." }).trim().min(1, "Informe o modelo.").max(200, "Modelo muito longo."),
   ano_modelo: z
-    .number()
-    .int("Ano inválido.")
-    .min(1900, "Informe um ano entre 1900 e 2100.")
-    .max(2100, "Informe um ano entre 1900 e 2100.")
+    .number({ error: "Ano inválido." })
     .nullish()
-    .transform((ano) => ano ?? null),
-  valor_fipe_centavos: esquemaValorFipe,
+    .transform((ano) => ano ?? null)
+    .refine((ano) => ano === null || anoDoModeloValido(ano, new Date()), {
+      error: () => mensagemDoAnoDoModelo(new Date()),
+    }),
+  valor_fipe_centavos: esquemaValorFipe.refine((valor) => valor > 0, MENSAGEM_VALOR_FIPE_ZERO),
   uf: textoOuNulo
     .transform((uf) => (uf === null ? null : uf.toUpperCase()))
     .refine((uf) => uf === null || /^[A-Z]{2}$/.test(uf), "Estado inválido."),
