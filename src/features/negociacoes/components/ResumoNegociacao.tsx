@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import EditOutlined from "@mui/icons-material/EditOutlined";
@@ -8,11 +7,13 @@ import Separado from "@/components/Separado";
 import { formatarReais } from "@/domain/cotacao/dinheiro";
 import { formatarPlaca, mascararCelular } from "../campos";
 import { nomeDoEstado } from "../estados";
-import { ROTULO_DA_ETAPA, ROTULO_DO_TIPO, type Negociacao } from "../types";
+import { ROTULO_DO_TIPO, type Negociacao } from "../types";
 
 interface ResumoNegociacaoProps {
   negociacao: Negociacao;
   aoEditar: () => void;
+  /** A etapa, com o mesmo "Mover para" do funil. */
+  etapa: ReactNode;
 }
 
 function Item({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
@@ -28,7 +29,7 @@ function Item({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   );
 }
 
-export default function ResumoNegociacao({ negociacao, aoEditar }: ResumoNegociacaoProps) {
+export default function ResumoNegociacao({ negociacao, aoEditar, etapa }: ResumoNegociacaoProps) {
   const { cliente, veiculo } = negociacao;
   const descricaoVeiculo = (
     <Separado partes={[veiculo.marca, veiculo.modelo, veiculo.ano_modelo ?? "ano não informado"]} />
@@ -45,7 +46,7 @@ export default function ResumoNegociacao({ negociacao, aoEditar }: ResumoNegocia
             <Separado partes={[mascararCelular(cliente.celular), cliente.email]} />
           </Typography>
         </div>
-        <Chip label={ROTULO_DA_ETAPA[negociacao.etapa]} color="secondary" variant="outlined" size="small" />
+        {etapa}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

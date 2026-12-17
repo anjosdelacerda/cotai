@@ -4,8 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ErroApi } from "@/services/http";
 import { negociacoesService, type CorrecaoNegociacao } from "@/services/negociacoes.service";
 import type { DadosNegociacao, Negociacao, NegociacaoCriada } from "../types";
+import { atualizarListas, chaveDaNegociacao } from "./chaves";
 
-export const chaveDaNegociacao = (id: string) => ["negociacao", id] as const;
+export { chaveDaNegociacao };
 
 export function useNegociacao(id: string) {
   return useQuery<Negociacao, ErroApi>({
@@ -15,13 +16,20 @@ export function useNegociacao(id: string) {
 }
 
 export function useCriarNegociacao() {
-  return useMutation<NegociacaoCriada, ErroApi, DadosNegociacao>({ mutationFn: negociacoesService.criar });
+  const clienteConsultas = useQueryClient();
+  return useMutation<NegociacaoCriada, ErroApi, DadosNegociacao>({
+    mutationFn: negociacoesService.criar,
+    onSuccess: () => atualizarListas(clienteConsultas),
+  });
 }
 
 export function useCorrigirNegociacao(id: string) {
   const clienteConsultas = useQueryClient();
   return useMutation<Negociacao, ErroApi, CorrecaoNegociacao>({
     mutationFn: (correcao) => negociacoesService.corrigir(id, correcao),
-    onSuccess: (negociacao) => clienteConsultas.setQueryData(chaveDaNegociacao(id), negociacao),
+    onSuccess: (negociacao) => {
+      clienteConsultas.setQueryData(chaveDaNegociacao(id), negociacao);
+      return atualizarListas(clienteConsultas);
+    },
   });
 }
