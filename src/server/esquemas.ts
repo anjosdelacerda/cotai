@@ -12,6 +12,8 @@ import {
   normalizarPlaca,
   placaValida,
 } from "@/features/negociacoes/campos";
+import { ETAPAS } from "@/features/funil/types";
+import { ROTULO_DA_ETAPA, type EtapaFunil } from "@/features/negociacoes/types";
 
 const textoOuNulo = z
   .string()
@@ -112,3 +114,14 @@ export const esquemaGerar = z.object({
 });
 
 export const esquemaId = z.uuid();
+
+const NOMES_DAS_ETAPAS = ETAPAS.map((etapa) => ROTULO_DA_ETAPA[etapa]).join(", ");
+
+export const esquemaMudarEtapa = z.strictObject(
+  {
+    etapa: z.enum(ETAPAS as [EtapaFunil, ...EtapaFunil[]], {
+      error: `Etapa inválida. Use uma destas: ${NOMES_DAS_ETAPAS}.`,
+    }),
+  },
+  { error: "Envie só a etapa." },
+);

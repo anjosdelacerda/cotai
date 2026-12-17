@@ -1,17 +1,23 @@
 /*
- * Gera a cotação. Recebe só a negociação e os ajustes; veículo, data, regional e preços
+ * GET: lista as cotações que quem está logado pode ver (RLS), mais recentes primeiro.
+ * POST: gera a cotação. Recebe só a negociação e os ajustes; veículo, data, regional e preços
  * são do servidor. Grava o retrato (R26), inclusive fora da tabela. Resultado "erro" não grava.
  */
-import type { CotacaoCriada } from "@/features/cotacoes/types";
+import type { CotacaoCriada, CotacaoNaLista } from "@/features/cotacoes/types";
 import { montarRetrato } from "@/features/cotacoes/retrato";
 import { calcularNoServidor, hojeEmSaoPaulo } from "@/server/cotacao/calcular";
 import { esquemaGerar } from "@/server/esquemas";
 import { ErroHttp, erros, responderJson } from "@/server/http/respostas";
 import { rota } from "@/server/http/rota";
 import { lerCorpo } from "@/server/http/validar";
-import { gravarCotacao } from "@/server/repositorios/cotacoes.repositorio";
+import { gravarCotacao, listarCotacoes } from "@/server/repositorios/cotacoes.repositorio";
 import { avancarParaCotacao, lerNegociacao } from "@/server/repositorios/negociacoes.repositorio";
 import { exigirUsuario } from "@/server/sessao";
+
+export const GET = rota(async () => {
+  const { cliente } = await exigirUsuario();
+  return responderJson<CotacaoNaLista[]>(await listarCotacoes(cliente));
+});
 
 export const POST = rota(async (request) => {
   const { cliente, usuario } = await exigirUsuario();

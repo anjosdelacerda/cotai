@@ -34,3 +34,14 @@ Registro das decisões tomadas durante o projeto e das correções feitas, com o
 - **Ano vazio é aceito**, como manda a R9. Nesse caso, o ano mínimo não é conferido, e o vendedor vê o aviso "Sem o ano, não dá para confirmar se este veículo é aceito."
 - **Dá para gerar a cotação sem plano escolhido**, porque no playbook o plano é opcional. O vendedor vê o aviso "Nenhum plano escolhido: o cliente vai decidir pela proposta."
 - **Placa é opcional**, porque o teste não diz que é obrigatória. Quando informada, precisa estar no formato antigo (ABC-1234) ou Mercosul (ABC1D23).
+
+## Funil, cotações e início (etapa 6)
+
+- A mensalidade das listas (funil, cotações e Início) é lida do retrato no servidor; é sempre a final do plano escolhido, com adicionais e cupom. Com muito volume, o próximo passo seria uma view no banco.
+- Ir para Venda sem nenhuma cotação com planos pede confirmação em vez de bloquear, porque o teste não define essa regra.
+- Mover de etapa tem "Desfazer", porque o teste não define o que fazer com um clique errado. Desfazer é mover de volta: a hora da etapa passa a ser a do desfazer.
+
+**O funil com 5 colunas lado a lado ficava apertado**
+- O que aconteceu: o funil começou com as 5 colunas lado a lado, mas na tela de um notebook ficava apertado e difícil de ler.
+- Como percebi: testando na tela.
+- O que mudou: trocamos por uma etapa por vez, com a quantidade de cada uma sempre visível e um botão que avança a venda com um clique.

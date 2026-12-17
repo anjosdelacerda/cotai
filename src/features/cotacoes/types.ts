@@ -141,3 +141,30 @@ export interface CotacaoGravada {
   plano_escolhido: string | null;
   retrato: RetratoCotacao;
 }
+
+// ---------- Lista de cotações ----------
+
+/** Plano escolhido, lido do retrato: a mensalidade é a final (com adicionais e cupom), a mesma da cotação. */
+export interface PlanoResumido {
+  nome: string;
+  mensalidade_final_centavos: number;
+}
+
+/** Uma linha da lista de cotações: só o que a lista mostra, nunca o retrato inteiro. */
+export interface CotacaoNaLista {
+  id: string;
+  numero: number;
+  criada_em: string;
+  negociacao_id: string;
+  status: StatusCotacao;
+  /** Código do motivo (fora da tabela). */
+  motivo: string | null;
+  valida_ate: string | null;
+  cliente: { nome: string };
+  veiculo: { marca: string; modelo: string; ano_modelo: number | null };
+  plano: PlanoResumido | null;
+  /** Quem cotou, como ficou no retrato. */
+  cotado_por: string | null;
+}
+
+export type FiltroDeCotacoes = "todas" | StatusCotacao;

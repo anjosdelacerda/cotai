@@ -1,6 +1,7 @@
 import type {
   CotacaoCriada,
   CotacaoGravada,
+  CotacaoNaLista,
   PedidoCalculo,
   PedidoGerar,
   PedidoSimulacao,
@@ -24,6 +25,12 @@ export const cotacoesService = {
 
   async gerar(pedido: PedidoGerar): Promise<CotacaoCriada> {
     const { data } = await http.post<CotacaoCriada>("/cotacoes", pedido);
+    return data;
+  },
+
+  /** Mais recentes primeiro. */
+  async listar(): Promise<CotacaoNaLista[]> {
+    const { data } = await http.get<CotacaoNaLista[]>("/cotacoes");
     return data;
   },
 

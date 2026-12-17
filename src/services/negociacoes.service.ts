@@ -1,7 +1,9 @@
+import type { EtapaMudada, NegociacaoNoFunil } from "@/features/funil/types";
 import type {
   DadosCliente,
   DadosNegociacao,
   DadosVeiculo,
+  EtapaFunil,
   Negociacao,
   NegociacaoCriada,
 } from "@/features/negociacoes/types";
@@ -16,6 +18,17 @@ export interface CorrecaoNegociacao {
 export const negociacoesService = {
   async criar(dados: DadosNegociacao): Promise<NegociacaoCriada> {
     const { data } = await http.post<NegociacaoCriada>("/negociacoes", dados);
+    return data;
+  },
+
+  /** Todas as que quem está logado pode ver, para o funil. */
+  async listar(): Promise<NegociacaoNoFunil[]> {
+    const { data } = await http.get<NegociacaoNoFunil[]>("/negociacoes");
+    return data;
+  },
+
+  async moverEtapa(id: string, etapa: EtapaFunil): Promise<EtapaMudada> {
+    const { data } = await http.patch<EtapaMudada>(`/negociacoes/${encodeURIComponent(id)}/etapa`, { etapa });
     return data;
   },
 

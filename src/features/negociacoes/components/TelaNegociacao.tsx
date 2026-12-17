@@ -6,11 +6,15 @@ import { useRouter } from "next/navigation";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import BarraGerar, { type ResumoDoPlano } from "@/features/cotacoes/components/BarraGerar";
+import AvisosDeMovimento from "@/features/funil/components/AvisosDeMovimento";
+import MoverPara from "@/features/funil/components/MoverPara";
+import { useMovimentoDeEtapa } from "@/features/funil/hooks/useMovimentoDeEtapa";
 import PainelPlanos, { type AtualizarAjustes } from "@/features/cotacoes/components/PainelPlanos";
 import { useCalculo, useGerarCotacao } from "@/features/cotacoes/hooks/useCotacao";
 import { marcarComoRecemGerada } from "@/features/cotacoes/recemGerada";
 import { AJUSTES_INICIAIS, type AjustesCotacao, type PedidoCalculo } from "@/features/cotacoes/types";
 import { useNegociacao } from "../hooks/useNegociacao";
+import { ROTULO_DA_ETAPA } from "../types";
 import EditarNegociacao from "./EditarNegociacao";
 import { Carregando, Falha } from "./EstadoDeCarregamento";
 import ListaCotacoes from "./ListaCotacoes";
@@ -26,6 +30,7 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
   const router = useRouter();
   const negociacao = useNegociacao(id);
   const gerar = useGerarCotacao();
+  const movimento = useMovimentoDeEtapa();
   const [ajustes, setAjustes] = useState<AjustesCotacao>(AJUSTES_INICIAIS);
   const [editando, setEditando] = useState(false);
 
@@ -94,7 +99,33 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <ResumoNegociacao negociacao={negociacao.data} aoEditar={() => setEditando(true)} />
+      <ResumoNegociacao
+        negociacao={negociacao.data}
+        aoEditar={() => setEditando(true)}
+        etapa={
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <Typography variant="caption" color="text.secondary">
+              Etapa no funil
+            </Typography>
+            <MoverPara
+              etapaAtual={negociacao.data.etapa}
+              rotulo={ROTULO_DA_ETAPA[negociacao.data.etapa]}
+              descricao="mudar a etapa"
+              desativado={movimento.movendoId === id}
+              aoEscolher={(destino) =>
+                movimento.pedir(
+                  {
+                    id,
+                    etapa: negociacao.data.etapa,
+                    tem_cotacao_com_planos: negociacao.data.cotacoes.some((c) => c.status === "ok"),
+                  },
+                  destino,
+                )
+              }
+            />
+          </div>
+        }
+      />
 
       <section aria-labelledby="titulo-planos" className="flex flex-col gap-3">
         <Typography id="titulo-planos" variant="subtitle1" component="h2" className="font-bold">
@@ -121,6 +152,9 @@ export default function TelaNegociacao({ id }: TelaNegociacaoProps) {
         aviso={aviso}
         erro={gerar.isError ? gerar.error.mensagem : null}
       />
+
+      {/* No topo: embaixo fica a barra do "Gerar cotação". */}
+      <AvisosDeMovimento movimento={movimento} posicao="topo" />
 
       {editando && (
         <EditarNegociacao

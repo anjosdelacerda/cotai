@@ -6,10 +6,11 @@
  */
 import "server-only";
 import type { Json } from "@/types/database.types";
-import type { CotacaoCriada, CotacaoGravada, RetratoCotacao } from "@/features/cotacoes/types";
+import { inteiroOuNull, planoEscolhidoNoRetrato, textoOuNull } from "@/features/cotacoes/resumo";
+import type { CotacaoCriada, CotacaoGravada, CotacaoNaLista, RetratoCotacao } from "@/features/cotacoes/types";
 import { clienteSecreto } from "@/server/supabase/clienteSecreto";
 import type { ClienteSupabase } from "@/server/supabase/criarClienteSecreto";
-import { ErroDeBanco } from "@/server/supabase/paginar";
+import { buscarTodas, ErroDeBanco } from "@/server/supabase/paginar";
 
 export interface NovaCotacao {
   negociacaoId: string;
@@ -53,4 +54,44 @@ export async function lerCotacao(cliente: ClienteSupabase, id: string): Promise<
   if (!data) return null;
   if (!ehRetrato(data.retrato)) throw new Error(`Cotação ${id} com retrato em versão desconhecida.`);
   return { ...data, retrato: data.retrato };
+}
+
+/**
+ * Lista de cotações que quem pediu pode ver (RLS), mais recentes primeiro.
+ * Do retrato vêm só os campos que a lista mostra; dos planos, só nome e mensalidade final do escolhido.
+ */
+export async function listarCotacoes(cliente: ClienteSupabase): Promise<CotacaoNaLista[]> {
+  const linhas = await buscarTodas("cotacoes", (de, ate) =>
+    cliente
+      .from("cotacoes")
+      .select(
+        `id, numero, criada_em, negociacao_id, status, motivo, valida_ate, plano_escolhido,
+         cliente_nome:retrato->cliente->>nome,
+         marca:retrato->veiculo->>marca,
+         modelo:retrato->veiculo->>modelo,
+         ano_modelo:retrato->veiculo->ano_modelo,
+         cotado_por:retrato->cotado_por->>nome,
+         planos:retrato->planos`,
+      )
+      .order("numero", { ascending: false })
+      .range(de, ate),
+  );
+
+  return linhas.map((c) => ({
+    id: c.id,
+    numero: c.numero,
+    criada_em: c.criada_em,
+    negociacao_id: c.negociacao_id,
+    status: c.status,
+    motivo: c.motivo,
+    valida_ate: c.valida_ate,
+    cliente: { nome: textoOuNull(c.cliente_nome) ?? "" },
+    veiculo: {
+      marca: textoOuNull(c.marca) ?? "",
+      modelo: textoOuNull(c.modelo) ?? "",
+      ano_modelo: inteiroOuNull(c.ano_modelo),
+    },
+    plano: planoEscolhidoNoRetrato(c.planos, c.plano_escolhido),
+    cotado_por: textoOuNull(c.cotado_por),
+  }));
 }
