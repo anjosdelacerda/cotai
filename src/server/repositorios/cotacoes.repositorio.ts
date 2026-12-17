@@ -1,13 +1,17 @@
 /*
  * Cotações. Ler é com a sessão (RLS: cada um vê as das suas negociações; o admin vê todas).
- * Gravar é a única operação com a chave secreta: o banco não dá INSERT em cotacoes ao login,
- * para ninguém gravar uma cotação com preço inventado pelo navegador. Quem grava é este servidor,
- * depois de recalcular tudo.
+ * A chave secreta só entra em dois lugares:
+ *   - gravar: o banco não dá INSERT em cotacoes ao login, para ninguém gravar uma cotação com preço
+ *     inventado pelo navegador. Quem grava é este servidor, depois de recalcular tudo;
+ *   - a proposta pública (sem login), que busca só pelo codigo_publico e devolve a PropostaPublica,
+ *     montada campo a campo, nunca o retrato inteiro.
  */
 import "server-only";
 import type { Json } from "@/types/database.types";
 import { inteiroOuNull, planoEscolhidoNoRetrato, textoOuNull } from "@/features/cotacoes/resumo";
 import type { CotacaoCriada, CotacaoGravada, CotacaoNaLista, RetratoCotacao } from "@/features/cotacoes/types";
+import { montarPropostaPublica } from "@/features/propostas/montar";
+import type { PropostaPublica } from "@/features/propostas/types";
 import { clienteSecreto } from "@/server/supabase/clienteSecreto";
 import type { ClienteSupabase } from "@/server/supabase/criarClienteSecreto";
 import { buscarTodas, ErroDeBanco } from "@/server/supabase/paginar";
@@ -47,13 +51,57 @@ function ehRetrato(valor: Json): valor is RetratoCotacao & Json {
 export async function lerCotacao(cliente: ClienteSupabase, id: string): Promise<CotacaoGravada | null> {
   const { data, error } = await cliente
     .from("cotacoes")
-    .select("id, numero, negociacao_id, criada_em, data_cotacao, valida_ate, status, motivo, plano_escolhido, retrato")
+    .select(
+      `id, numero, negociacao_id, criada_em, data_cotacao, valida_ate, status, motivo, plano_escolhido, retrato,
+       codigo_publico, negociacoes ( clientes ( celular ) )`,
+    )
     .eq("id", id)
     .maybeSingle();
   if (error) throw new ErroDeBanco("cotacoes", error);
   if (!data) return null;
   if (!ehRetrato(data.retrato)) throw new Error(`Cotação ${id} com retrato em versão desconhecida.`);
-  return { ...data, retrato: data.retrato };
+  const { negociacoes, ...cotacao } = data;
+  return { ...cotacao, retrato: data.retrato, celular_do_cliente: negociacoes?.clientes?.celular ?? null };
+}
+
+/** O que a rota de envio precisa saber da cotação. null se não existe para quem pediu (RLS). */
+export interface CotacaoParaEnvio {
+  negociacao_id: string;
+  status: CotacaoGravada["status"];
+  valida_ate: string | null;
+}
+
+export async function lerCotacaoParaEnvio(cliente: ClienteSupabase, id: string): Promise<CotacaoParaEnvio | null> {
+  const { data, error } = await cliente
+    .from("cotacoes")
+    .select("negociacao_id, status, valida_ate")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new ErroDeBanco("cotacoes", error);
+  return data;
+}
+
+/**
+ * A proposta pública, pelo codigo_publico, com a chave secreta (quem abre não tem login).
+ * O vendedor é o da negociação, com nome e WhatsApp de hoje. null se o código não existe.
+ * O código já chega conferido (64 hexadecimais) pela página.
+ */
+export async function lerPropostaPublica(codigo: string, hoje: string): Promise<PropostaPublica | null> {
+  const { data, error } = await clienteSecreto()
+    .from("cotacoes")
+    .select("numero, retrato, negociacoes!inner ( perfis!inner ( nome, whatsapp ) )")
+    .eq("codigo_publico", codigo)
+    .maybeSingle();
+  if (error) throw new ErroDeBanco("cotacoes (proposta)", error);
+  if (!data) return null;
+  if (!ehRetrato(data.retrato)) throw new Error(`Proposta ${data.numero} com retrato em versão desconhecida.`);
+  const { perfis: vendedor } = data.negociacoes;
+  return montarPropostaPublica({
+    numero: data.numero,
+    retrato: data.retrato,
+    vendedor: { nome: vendedor.nome, whatsapp: vendedor.whatsapp },
+    hoje,
+  });
 }
 
 /**
@@ -65,7 +113,7 @@ export async function listarCotacoes(cliente: ClienteSupabase): Promise<CotacaoN
     cliente
       .from("cotacoes")
       .select(
-        `id, numero, criada_em, negociacao_id, status, motivo, valida_ate, plano_escolhido,
+        `id, numero, criada_em, negociacao_id, status, motivo, valida_ate, plano_escolhido, codigo_publico,
          cliente_nome:retrato->cliente->>nome,
          marca:retrato->veiculo->>marca,
          modelo:retrato->veiculo->>modelo,
@@ -93,5 +141,6 @@ export async function listarCotacoes(cliente: ClienteSupabase): Promise<CotacaoN
     },
     plano: planoEscolhidoNoRetrato(c.planos, c.plano_escolhido),
     cotado_por: textoOuNull(c.cotado_por),
+    codigo_publico: c.codigo_publico,
   }));
 }

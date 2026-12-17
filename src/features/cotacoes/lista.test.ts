@@ -15,6 +15,7 @@ function cotacao(numero: number, parcial: Partial<CotacaoNaLista> = {}): Cotacao
     veiculo: { marca: "Hyundai", modelo: "Creta 1.6", ano_modelo: 2022 },
     plano: null,
     cotado_por: null,
+    codigo_publico: String(numero).padStart(64, "0"),
     ...parcial,
   };
 }

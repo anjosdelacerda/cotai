@@ -20,6 +20,7 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import Separado from "@/components/Separado";
 import { dataEmSaoPaulo } from "@/domain/cotacao/datas";
@@ -28,6 +29,7 @@ import type { MotivoForaDaTabela } from "@/domain/cotacao/tipos";
 import type { Papel } from "@/features/auth/types";
 import { useAgora } from "@/features/funil/hooks/useAgora";
 import { Carregando, Falha } from "@/features/negociacoes/components/EstadoDeCarregamento";
+import { caminhoDaProposta } from "@/features/propostas/textos";
 import { formatarDataHora, formatarDataHoraCurta, TITULO_DO_MOTIVO } from "../formatos";
 import { useListaDeCotacoes } from "../hooks/useCotacao";
 import { filtrarCotacoes, paginaDaLista, totalDePaginas } from "../lista";
@@ -111,6 +113,26 @@ function LinkDoCliente({ cotacao }: { cotacao: CotacaoNaLista }) {
     >
       {cotacao.cliente.nome}
     </Link>
+  );
+}
+
+/** Abre a proposta pública em nova aba. Só cotação com planos tem proposta. */
+function BotaoProposta({ cotacao }: { cotacao: CotacaoNaLista }) {
+  if (cotacao.status !== "ok") return null;
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      startIcon={<OpenInNewRounded />}
+      href={caminhoDaProposta(cotacao.codigo_publico)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(evento: MouseEvent) => evento.stopPropagation()}
+      aria-label={`Proposta nº ${formatarNumeroCotacao(cotacao.numero)} (abre em nova aba)`}
+      className="whitespace-nowrap"
+    >
+      Proposta
+    </Button>
   );
 }
 
@@ -227,6 +249,9 @@ export default function TelaCotacoes({ papel }: TelaCotacoesProps) {
                 <TableCell>Situação</TableCell>
                 <TableCell>Validade</TableCell>
                 {ehAdmin && <TableCell>Cotado por</TableCell>}
+                <TableCell>
+                  <span className="sr-only">Proposta</span>
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -254,6 +279,9 @@ export default function TelaCotacoes({ papel }: TelaCotacoesProps) {
                     <Validade cotacao={c} hoje={hoje} />
                   </TableCell>
                   {ehAdmin && <TableCell className="wrap-anywhere">{c.cotado_por ?? "—"}</TableCell>}
+                  <TableCell>
+                    <BotaoProposta cotacao={c} />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -286,6 +314,11 @@ export default function TelaCotacoes({ papel }: TelaCotacoesProps) {
                     </Typography>
                   )}
                 </div>
+                {c.status === "ok" && (
+                  <div className="flex">
+                    <BotaoProposta cotacao={c} />
+                  </div>
+                )}
               </Paper>
             </li>
           ))}

@@ -140,6 +140,10 @@ export interface CotacaoGravada {
   motivo: string | null;
   plano_escolhido: string | null;
   retrato: RetratoCotacao;
+  /** Vai no link da proposta. */
+  codigo_publico: string;
+  /** Celular de hoje no cadastro do cliente da negociação (para o WhatsApp). null se não deu para ler. */
+  celular_do_cliente: string | null;
 }
 
 // ---------- Lista de cotações ----------
@@ -165,6 +169,8 @@ export interface CotacaoNaLista {
   plano: PlanoResumido | null;
   /** Quem cotou, como ficou no retrato. */
   cotado_por: string | null;
+  /** Vai no link da proposta. */
+  codigo_publico: string;
 }
 
 export type FiltroDeCotacoes = "todas" | StatusCotacao;
