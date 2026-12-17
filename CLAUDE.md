@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Cotai
+# Pancore
 
 ## PROJETO
 - Sistema de cotação de proteção veicular. docs/teste/playbook.md (R1 a R26) é a fonte da verdade e vence qualquer outra instrução sobre regra de negócio.
@@ -38,6 +38,19 @@
 - Celular primeiro: toda tela funciona em 375px e em desktop.
 - Toda tela que busca dados tem carregando, vazio e erro.
 - Todo botão tem ação real.
+- Não escrever comentários no código. Usar nomes claros, funções pequenas e testes.
+
+## AVISOS QUE EVITAM ERRO GRAVE
+- Chave secreta só para gravar cotação, abrir a proposta pública e nos scripts. O resto usa o cliente da sessão, com RLS. No Next, importar clienteSecreto.ts (tem server-only), nunca criarClienteSecreto.ts.
+- Sessão com getClaims(), nunca getSession(). Papel e ativo vêm da tabela perfis, nunca do navegador.
+- Falha de banco sempre vira exceção: nunca "não achou", "anônimo" ou "veículo não coberto".
+- Listas do Supabase com buscarTodas e ordem fixa: cada consulta para em 1.000 linhas.
+- O navegador nunca fala direto com o Supabase. O proxy renova a sessão com getClaims antes de montar a resposta; Server Component não grava cookie.
+- Horas gravadas são do servidor ou do gatilho do banco (etapa_mudou_em), nunca do navegador.
+- Datas AAAA-MM-DD contadas em UTC; "hoje" e "mês" pelo fuso de São Paulo via Intl, sem deslocamento fixo.
+- Componente de servidor não passa ícone do MUI como prop: dá erro de hidratação.
+- Cotação gravada não se altera nem se apaga. Scripts apagam só os ids que criaram e nunca imprimem chave, senha, cookie ou dado de cliente.
+- A FIPE é ajuda, nunca trava: falha vira aviso e o valor pode ser digitado.
 
 ## CÁLCULO
 - Dinheiro é inteiro em centavos. Nada de toFixed para calcular.
@@ -54,7 +67,11 @@
 
 ## GIT
 - main é o publicado, developer junta as partes, e cada etapa tem a sua branch, criada de developer.
-- Só fazer commit, merge ou push quando o Nando pedir.
-- Merge sempre com --no-ff, nunca squash.
-- Todo commit, inclusive o de merge, termina com a linha Co-Authored-By do Claude.
+- Trabalhar só na branch atual. Commit e push só nela, com git push origin <branch atual>.
+- Nunca fazer push de outra branch nem de várias juntas. Proibido git push --all, --mirror ou citar mais de uma branch no mesmo push.
+- Nunca fazer push direto em developer ou main. O caminho é sempre: branch atual -> PR para developer. Quem abre a PR e faz o merge é o Nando, no GitHub.
+- Não criar PR, não fazer merge e não reescrever histórico. Nada de force push, rebase ou filter-branch.
+- Se uma tarefa parecer precisar de algo fora dessas regras, parar e perguntar ao Nando antes.
+- Só fazer commit ou push quando o Nando pedir.
+- Todo commit termina com a linha Co-Authored-By do Claude.
 - Prefixos: feat, fix, test, docs, chore.

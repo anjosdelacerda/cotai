@@ -1,29 +1,36 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Overpass } from "next/font/google";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import ProvedorConsultas from "@/components/ProvedorConsultas";
+import ProvedorTema from "@/components/ProvedorTema";
+import { marca } from "@/config/marca";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const overpass = Overpass({
+  variable: "--font-overpass",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Cotai",
-  description: "Sistema de cotação de proteção veicular.",
+  title: { default: marca.nome, template: `%s | ${marca.nome}` },
+  description: `${marca.nomeCompleto}: sistema de cotação.`,
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="pt-BR" className={`${overpass.variable} antialiased`}>
+      <body>
+        <AppRouterCacheProvider options={{ enableCssLayer: true }}>
+          <ProvedorTema>
+            <ProvedorConsultas>{children}</ProvedorConsultas>
+          </ProvedorTema>
+        </AppRouterCacheProvider>
+      </body>
     </html>
   );
 }
