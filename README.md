@@ -3,13 +3,15 @@
 Sistema de cotação de proteção veicular. O vendedor cadastra o cliente e o veículo, vê os planos com o preço calculado pelas regras da base, gera a cotação, envia a proposta pública pelo WhatsApp e acompanha a negociação no funil. O admin vê toda a equipe e cuida dos usuários, planos e tabelas de preços.
 
 - App: LINK_DO_APP
-- Manual de como cotar: [docs/manual-como-cotar.pdf](docs/manual-como-cotar.pdf)
+- Como rodar localmente, passo a passo: [docs/README.md](docs/README.md)
 
 ## Tecnologias
 
 Next.js (App Router) com TypeScript strict, Material UI e Tailwind, TanStack Query, Axios, Supabase (Postgres, Auth e RLS), Zod, Vitest e Vercel.
 
 ## Como rodar do zero
+
+Resumo abaixo. O passo a passo completo está em [docs/README.md](docs/README.md).
 
 1. Instale as dependências com `npm install`.
 2. Crie um projeto no Supabase.
