@@ -8,13 +8,17 @@ import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Separado from "@/components/Separado";
+import { dataEmSaoPaulo } from "@/domain/cotacao/datas";
 import { formatarReais } from "@/domain/cotacao/dinheiro";
+import { useAgora } from "@/features/funil/hooks/useAgora";
 import { formatarPlaca, mascararCelular } from "@/features/negociacoes/campos";
 import { Carregando, Falha } from "@/features/negociacoes/components/EstadoDeCarregamento";
+import BotoesDaProposta from "@/features/propostas/components/BotoesDaProposta";
 import { formatarData, formatarDataHora } from "../formatos";
 import { useCotacaoGravada } from "../hooks/useCotacao";
 import { esquecerRecemGerada, foiRecemGerada } from "../recemGerada";
 import { formatarNumeroCotacao } from "../retrato";
+import { situacaoDaValidade } from "../validade";
 import CartaoPlano from "./CartaoPlano";
 import ForaDaTabela from "./ForaDaTabela";
 
@@ -38,6 +42,7 @@ function Item({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
 /** Mostra o retrato gravado. Não recalcula nada. */
 export default function TelaCotacao({ id }: TelaCotacaoProps) {
   const cotacao = useCotacaoGravada(id);
+  const agora = useAgora();
   // Lido uma vez ao abrir: o aviso fica até sair desta tela, e não volta ao abrir de novo.
   const [recemGerada] = useState(() => foiRecemGerada(id));
   useEffect(() => () => esquecerRecemGerada(id), [id]);
@@ -58,9 +63,22 @@ export default function TelaCotacao({ id }: TelaCotacaoProps) {
     <Separado partes={[veiculo.marca, veiculo.modelo, veiculo.ano_modelo ?? "ano não informado"]} />
   );
   const numero = formatarNumeroCotacao(cotacao.data.numero);
+  const vencida = situacaoDaValidade(retrato.valida_ate, dataEmSaoPaulo(new Date(agora))) === "vencida";
 
   return (
     <div className="flex flex-col gap-6">
+      {retrato.status === "ok" && retrato.valida_ate && (
+        <BotoesDaProposta
+          cotacaoId={cotacao.data.id}
+          codigoPublico={cotacao.data.codigo_publico}
+          nomeDoCliente={retrato.cliente.nome}
+          celularDoCliente={cotacao.data.celular_do_cliente ?? retrato.cliente.celular}
+          veiculo={[veiculo.marca, veiculo.modelo, veiculo.ano_modelo].filter((parte) => parte !== null).join(" ")}
+          validaAte={retrato.valida_ate}
+          vencida={vencida}
+        />
+      )}
+
       {recemGerada && (
         <Alert severity="success" role="status" variant="filled">
           Cotação nº {numero} gerada

@@ -160,3 +160,23 @@ export async function avancarParaCotacao(cliente: ClienteSupabase, id: string): 
     .eq("etapa", "novo_lead");
   if (error) throw new ErroDeBanco("negociacoes", error);
 }
+
+/**
+ * Anota a hora em que a proposta foi enviada pelo WhatsApp (a hora do servidor, nunca a do navegador).
+ * Não mexe na etapa. null se a negociação não existe para quem pediu (RLS).
+ */
+export async function registrarEnvioDaProposta(
+  cliente: ClienteSupabase,
+  id: string,
+  agora: Date,
+): Promise<{ proposta_enviada_em: string } | null> {
+  const { data, error } = await cliente
+    .from("negociacoes")
+    .update({ proposta_enviada_em: agora.toISOString() })
+    .eq("id", id)
+    .select("proposta_enviada_em")
+    .maybeSingle();
+  if (error) throw new ErroDeBanco("negociacoes", error);
+  if (!data?.proposta_enviada_em) return null;
+  return { proposta_enviada_em: data.proposta_enviada_em };
+}
