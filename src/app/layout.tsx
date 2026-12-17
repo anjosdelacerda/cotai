@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Overpass } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import ProvedorConsultas from "@/components/ProvedorConsultas";
 import ProvedorTema from "@/components/ProvedorTema";
+import { marca } from "@/config/marca";
 import "./globals.css";
 
 const overpass = Overpass({
@@ -11,8 +13,8 @@ const overpass = Overpass({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Cotai", template: "%s | Cotai" },
-  description: "Sistema de cotação de proteção veicular.",
+  title: { default: marca.nome, template: `%s | ${marca.nome}` },
+  description: `${marca.nomeCompleto}: sistema de cotação.`,
 };
 
 export const viewport: Viewport = {
@@ -24,7 +26,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${overpass.variable} antialiased`}>
       <body>
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <ProvedorTema>{children}</ProvedorTema>
+          <ProvedorTema>
+            <ProvedorConsultas>{children}</ProvedorConsultas>
+          </ProvedorTema>
         </AppRouterCacheProvider>
       </body>
     </html>

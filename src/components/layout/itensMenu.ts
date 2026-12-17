@@ -10,6 +10,7 @@ import AddBoxOutlined from "@mui/icons-material/AddBoxOutlined";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
 import TableChartOutlined from "@mui/icons-material/TableChartOutlined";
 import PeopleOutlined from "@mui/icons-material/PeopleOutlined";
+import type { Papel } from "@/features/auth/types";
 
 type IconeMenu = typeof SvgIcon;
 
@@ -27,6 +28,8 @@ export interface SecaoMenu {
   id: string;
   titulo?: string;
   itens: ItemMenu[];
+  /** Só o admin vê. A proteção de verdade é no servidor (layout de /configuracao). */
+  somenteAdmin?: boolean;
 }
 
 /** Lista única do menu, usada no desktop e no celular. */
@@ -70,6 +73,7 @@ export const secoesMenu: SecaoMenu[] = [
   {
     id: "configuracao",
     titulo: "Configuração",
+    somenteAdmin: true,
     itens: [
       { rotulo: "Regionais", href: "/configuracao/regionais", icone: MapOutlined },
       { rotulo: "Bases", href: "/configuracao/bases", icone: StorefrontOutlined },
@@ -91,7 +95,12 @@ export const itensBarraInferior: ItemMenu[] = secoesMenu
   .flatMap((secao) => secao.itens)
   .filter((item) => item.rotuloBarraInferior !== undefined);
 
-/** Seções que, no celular, ficam no menu lateral aberto pelo ícone do topo. */
-export const secoesMenuCelular: SecaoMenu[] = secoesMenu.filter(
-  (secao) => secao.id === "configuracao",
-);
+/** Seções que o papel pode ver. */
+export function secoesDoPapel(papel: Papel): SecaoMenu[] {
+  return secoesMenu.filter((secao) => !secao.somenteAdmin || papel === "admin");
+}
+
+/** Seções que, no celular, ficam no menu aberto pelo ícone do topo (as que não estão na barra de baixo). */
+export function secoesMenuCelular(papel: Papel): SecaoMenu[] {
+  return secoesDoPapel(papel).filter((secao) => secao.id === "configuracao");
+}

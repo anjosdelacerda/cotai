@@ -3,21 +3,29 @@
 import { useState } from "react";
 import Link from "next/link";
 import AppBar from "@mui/material/AppBar";
+import Divider from "@mui/material/Divider";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
-import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
+import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import Logo from "@/components/marca/Logo";
 import { marca } from "@/config/marca";
+import type { UsuarioSessao } from "@/features/auth/types";
+import CartaoUsuario from "./CartaoUsuario";
 import ListaMenu from "./ListaMenu";
 import { secoesMenuCelular } from "./itensMenu";
 
-/** Barra do topo no celular, com o logo e o menu de Configuração. */
-export default function BarraSuperior() {
+interface BarraSuperiorProps {
+  usuario: UsuarioSessao;
+}
+
+/** Barra do topo no celular: logo e o menu da conta (nome, papel, Sair e, para o admin, Configuração). */
+export default function BarraSuperior({ usuario }: BarraSuperiorProps) {
   const [menuAberto, setMenuAberto] = useState(false);
   const fecharMenu = () => setMenuAberto(false);
+  const secoes = secoesMenuCelular(usuario.papel);
 
   return (
     <>
@@ -33,19 +41,19 @@ export default function BarraSuperior() {
           </Link>
           <IconButton
             edge="end"
-            aria-label="Abrir configuração"
+            aria-label="Abrir menu da conta"
             aria-expanded={menuAberto}
-            aria-controls="menu-configuracao"
+            aria-controls="menu-conta"
             onClick={() => setMenuAberto(true)}
           >
-            <SettingsOutlined />
+            <AccountCircleOutlined />
           </IconButton>
         </Toolbar>
       </AppBar>
 
       <Drawer anchor="right" open={menuAberto} onClose={fecharMenu}>
-        <div id="menu-configuracao" className="flex w-72 max-w-[85vw] flex-col">
-          <div className="flex items-center justify-between px-4 py-2">
+        <div id="menu-conta" className="flex h-full w-72 max-w-[85vw] flex-col">
+          <div className="flex shrink-0 items-center justify-between px-4 py-2">
             <Typography variant="subtitle1" component="h2" className="font-bold">
               Menu
             </Typography>
@@ -53,9 +61,17 @@ export default function BarraSuperior() {
               <CloseRounded />
             </IconButton>
           </div>
-          <nav aria-label="Configuração">
-            <ListaMenu secoes={secoesMenuCelular} aoNavegar={fecharMenu} />
-          </nav>
+          <div className="shrink-0 px-4 pb-4">
+            <CartaoUsuario usuario={usuario} />
+          </div>
+          {secoes.length > 0 && (
+            <>
+              <Divider />
+              <nav aria-label="Configuração" className="min-h-0 flex-1 overflow-y-auto py-2">
+                <ListaMenu secoes={secoes} aoNavegar={fecharMenu} />
+              </nav>
+            </>
+          )}
         </div>
       </Drawer>
     </>
