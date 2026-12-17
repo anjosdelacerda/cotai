@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Overpass } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import ProvedorTema from "@/components/ProvedorTema";
+import { marca } from "@/config/marca";
 import "./globals.css";
 
 const overpass = Overpass({
@@ -11,8 +12,8 @@ const overpass = Overpass({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Cotai", template: "%s | Cotai" },
-  description: "Sistema de cotação de proteção veicular.",
+  title: { default: marca.nome, template: `%s | ${marca.nome}` },
+  description: `${marca.nomeCompleto}: sistema de cotação.`,
 };
 
 export const viewport: Viewport = {
