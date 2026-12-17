@@ -11,7 +11,8 @@
     "banco:importar": "tsx --env-file=.env.local scripts/importar-dados.ts",
     "banco:usuarios": "tsx --env-file=.env.local scripts/criar-usuarios.ts",
     "banco:conferir": "tsx --env-file=.env.local scripts/conferir-banco.ts",
-    "acesso:conferir": "tsx --env-file=.env.local scripts/conferir-acesso.ts"
+    "acesso:conferir": "tsx --env-file=.env.local scripts/conferir-acesso.ts",
+    "cotador:conferir": "tsx --env-file=.env.local scripts/conferir-cotador.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

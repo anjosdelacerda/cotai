@@ -5,6 +5,7 @@ import {
   aplicarDesconto,
   dividirArredondando,
   formatarReais,
+  lerReais,
 } from "../dinheiro";
 import { normalizar } from "../normalizar";
 
@@ -49,6 +50,34 @@ describe("D. dinheiro, datas e normalizar", () => {
 
     it("formata em reais só para exibir", () => {
       expect(formatarReais(180611).replace(/\s/g, " ")).toBe("R$ 1.806,11");
+    });
+  });
+
+  describe("lerReais", () => {
+    it.each([
+      ["R$ 77.829,00", 7782900],
+      ["R$ 82.435,00", 8243500],
+      ["R$\u00a01.806,11", 180611],
+      ["77.829", 7782900],
+      ["77829,5", 7782950],
+      ["0,00", 0],
+      ["0", 0],
+      ["  R$ 150.000,00  ", 15000000],
+      ["1.234.567,89", 123456789],
+    ])("%s vira %i centavos", (texto, centavos) => {
+      expect(lerReais(texto)).toBe(centavos);
+    });
+
+    it.each([[""], ["R$"], ["-10,00"], ["10,001"], ["1.23,00"], ["abc"], ["10.00.000"], ["1,2,3"]])(
+      "%s não é valor",
+      (texto) => {
+        expect(lerReais(texto)).toBeNull();
+      },
+    );
+
+    it("lê o que formatarReais escreve", () => {
+      expect(lerReais(formatarReais(258015))).toBe(258015);
+      expect(lerReais(formatarReais(0))).toBe(0);
     });
   });
 

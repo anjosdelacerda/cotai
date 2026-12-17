@@ -10,6 +10,7 @@ import AddBoxOutlined from "@mui/icons-material/AddBoxOutlined";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
 import TableChartOutlined from "@mui/icons-material/TableChartOutlined";
 import PeopleOutlined from "@mui/icons-material/PeopleOutlined";
+import CalculateOutlined from "@mui/icons-material/CalculateOutlined";
 import type { Papel } from "@/features/auth/types";
 
 type IconeMenu = typeof SvgIcon;
@@ -86,6 +87,7 @@ export const secoesMenu: SecaoMenu[] = [
         icone: TableChartOutlined,
       },
       { rotulo: "Usuários", href: "/configuracao/usuarios", icone: PeopleOutlined },
+      { rotulo: "Simular cotação", href: "/configuracao/simular", icone: CalculateOutlined },
     ],
   },
 ];
