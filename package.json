@@ -12,7 +12,8 @@
     "banco:usuarios": "tsx --env-file=.env.local scripts/criar-usuarios.ts",
     "banco:conferir": "tsx --env-file=.env.local scripts/conferir-banco.ts",
     "acesso:conferir": "tsx --env-file=.env.local scripts/conferir-acesso.ts",
-    "cotador:conferir": "tsx --env-file=.env.local scripts/conferir-cotador.ts"
+    "cotador:conferir": "tsx --env-file=.env.local scripts/conferir-cotador.ts",
+    "funil:conferir": "tsx --env-file=.env.local scripts/conferir-funil.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
