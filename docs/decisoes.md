@@ -130,7 +130,6 @@ Registro das decisões tomadas durante o projeto e das correções feitas, com o
 
 ## O que ficou de fora
 
-- Lembrar os ajustes (plano, adicionais, adesão e cupom) ao voltar para a negociação.
 - Registrar o motivo da perda ao mover para Perdida.
 - Duplicar uma tabela de preços.
 - Criar usuário pela tela; hoje é pelo script `banco:usuarios`.
