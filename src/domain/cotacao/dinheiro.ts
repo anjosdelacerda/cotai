@@ -41,3 +41,21 @@ const formatoReais = new Intl.NumberFormat("pt-BR", { style: "currency", currenc
 export function formatarReais(centavos: number): string {
   return formatoReais.format(centavos / 100);
 }
+
+const FORMATO_REAIS = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/;
+
+/**
+ * Lê um valor em reais escrito como no Brasil e devolve centavos inteiros, sem conta com vírgula.
+ * Aceita "R$ 77.829,00", "77.829", "77829,5" e "0,00". Ponto é milhar; vírgula é centavo.
+ * Texto vazio, negativo ou fora do formato devolve null.
+ */
+export function lerReais(texto: string): number | null {
+  const limpo = texto.replace(/R\$/i, "").replace(/[\s ]/g, "");
+  const partes = FORMATO_REAIS.exec(limpo);
+  if (!partes) return null;
+
+  const reais = Number(partes[1].replace(/\./g, ""));
+  const centavos = Number((partes[2] ?? "0").padEnd(2, "0"));
+  const total = reais * 100 + centavos;
+  return Number.isSafeInteger(total) ? total : null;
+}

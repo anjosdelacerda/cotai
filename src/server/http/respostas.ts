@@ -29,6 +29,7 @@ export const erros = {
   semPermissao: () => new ErroHttp(403, "sem_permissao", "Você não tem permissão para fazer isso."),
   entradaInvalida: (mensagem = "Confira os dados enviados.") =>
     new ErroHttp(400, "entrada_invalida", mensagem),
+  naoEncontrado: (mensagem: string) => new ErroHttp(404, "nao_encontrado", mensagem),
   inesperado: () => new ErroHttp(500, "erro_inesperado", "Algo deu errado. Tente de novo."),
 };
 
