@@ -60,6 +60,7 @@ export default function FormularioEntrar({ volta }: FormularioEntrarProps) {
         error={Boolean(errosDosCampos.email)}
         helperText={errosDosCampos.email}
         disabled={ocupado}
+        slotProps={{ inputLabel: { shrink: true } }}
       />
       <TextField
         label="Senha"
@@ -73,6 +74,7 @@ export default function FormularioEntrar({ volta }: FormularioEntrarProps) {
         helperText={errosDosCampos.senha}
         disabled={ocupado}
         slotProps={{
+          inputLabel: { shrink: true },
           input: {
             endAdornment: (
               <InputAdornment position="end">
