@@ -1,29 +1,10 @@
+import type { UsuarioDaLista } from "@/features/configuracao/types";
 import { responderJson } from "@/server/http/respostas";
 import { rota } from "@/server/http/rota";
+import { listarUsuarios } from "@/server/repositorios/configuracao.repositorio";
 import { exigirAdmin } from "@/server/sessao";
-import { buscarTodas } from "@/server/supabase/paginar";
-import type { UsuarioDaLista } from "@/features/configuracao/types";
 
 export const GET = rota(async () => {
   const { cliente } = await exigirAdmin();
-
-  const perfis = await buscarTodas("perfis", (de, ate) =>
-    cliente
-      .from("perfis")
-      .select("id, nome, whatsapp, papel, ativo, base_id, bases ( nome )")
-      .order("nome")
-      .order("id")
-      .range(de, ate),
-  );
-
-  return responderJson<UsuarioDaLista[]>(
-    perfis.map((p) => ({
-      id: p.id,
-      nome: p.nome,
-      whatsapp: p.whatsapp,
-      papel: p.papel,
-      base: { id: p.base_id, nome: p.bases?.nome ?? null },
-      ativo: p.ativo,
-    })),
-  );
+  return responderJson<UsuarioDaLista[]>(await listarUsuarios(cliente));
 });
